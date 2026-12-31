@@ -201,6 +201,26 @@ fn devices() -> R {
     Ok(json!({"keyboard": keyboard as u8, "mouse": mouse as u8, "names": names}))
 }
 
+/// Fabricants de matériel gaming (liste tirée d'OpenMouse).
+const GAMING: [u16; 53] = [0x0000, 0x0001, 0x0002, 0x0100, 0x046d, 0x093a, 0x09da, 0x0b05, 0x1038, 0x1532, 0x1915, 0x19f5, 0x1a2c, 0x1b1c, 0x1d57, 0x2255, 0x258a, 0x25a7, 0x2717, 0x2fe3, 0x3151, 0x31e3, 0x320f, 0x3367, 0x33e4, 0x3434, 0x352d, 0x3554, 0x361d, 0x36a7, 0x3710, 0x372e, 0x373b, 0x373e, 0x3794, 0x3837, 0x823a, 0x827a, 0xa8a4, 0xa8a5, 0xc54f, 0xfa38, 0xfb56, 0xfb57, 0xff00, 0xff01, 0xff02, 0xff04, 0xff05, 0xff0a, 0xff60, 0xffc1, 0xffff];
+
+/// Tous les appareils gaming branchés, sauf le W60 (déjà sur l'accueil).
+#[tauri::command(async)]
+fn gaming_list() -> R {
+    let api = hidapi::HidApi::new().map_err(|e| e.to_string())?;
+    let mut out = std::collections::BTreeMap::new();
+    for d in api.device_list() {
+        let w60 = d.vendor_id() == protocol::VID && d.product_id() == protocol::PID;
+        if w60 || !GAMING.contains(&d.vendor_id()) {
+            continue;
+        }
+        let name = d.product_string().unwrap_or("").trim();
+        let id = format!("{:04x}:{:04x}", d.vendor_id(), d.product_id());
+        out.entry(id.clone()).or_insert_with(|| if name.is_empty() { id } else { name.to_string() });
+    }
+    Ok(json!(out))
+}
+
 fn flags(s: other::State) -> [bool; 5] {
     [s.win, s.shift_tab, s.alt_tab, s.alt_f4, s.six_key]
 }
@@ -233,11 +253,11 @@ fn app_version(app: tauri::AppHandle) -> String {
     app.package_info().version.to_string()
 }
 
-/// Uniquement au clic : rien ne contacte Internet tout seul.
+/// Au lancement et au clic : rien n'est installé sans accord.
 #[tauri::command]
-async fn update_check(app: tauri::AppHandle) -> Result<Option<String>, String> {
+async fn update_check(app: tauri::AppHandle) -> Result<Option<Value>, String> {
     let up = app.updater().map_err(|e| e.to_string())?;
-    Ok(up.check().await.map_err(|e| e.to_string())?.map(|u| u.version))
+    Ok(up.check().await.map_err(|e| e.to_string())?.map(|u| json!({"version": u.version, "notes": u.body.unwrap_or_default()})))
 }
 
 /// Télécharge, vérifie la signature, installe et relance.
@@ -255,7 +275,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
+            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, gaming_list, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement");

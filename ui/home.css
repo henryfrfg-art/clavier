@@ -25,3 +25,9 @@
 .art svg{width:100%;height:200px;fill:initial;stroke:none;stroke-width:1.5}
 #hm>div>h2{margin-left:56px}
 #hn{bottom:52px!important}#home #hu{position:absolute;right:18px;bottom:12px;font-size:12px;padding:6px 14px;border-radius:9px}
+#ub{position:absolute;inset:0;background:#000a;display:grid;place-items:center;z-index:3}
+#ub>div{width:380px;background:#1a1c22;border:1px solid #2a2d36;border-radius:16px;padding:20px;animation:come .25s}
+#ub h3{margin:0 0 8px;font-size:17px}#ub p{color:#9497a3;white-space:pre-line}
+#home #ub button{font-size:14px;padding:8px 14px;border-radius:9px;margin-right:8px}#home #ub .yes{background:#e8e9ee;color:#17181c}
+#hl{position:absolute;left:30px;right:30px;top:468px;max-height:100px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#home #hl button{font-size:12px;padding:6px 12px;border-radius:9px}
