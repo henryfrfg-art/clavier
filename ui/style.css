@@ -1,0 +1,113 @@
+:root{--bg:#111318;--ac:#8b7cff;--fg:#f2f3f7;--s:color-mix(in srgb,var(--bg),var(--fg) 6%);--s2:color-mix(in srgb,var(--bg),var(--fg) 12%);--mut:color-mix(in srgb,var(--fg),var(--bg) 30%);--r:8px}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;grid:"h h" 48px "n m" 1fr/210px 1fr;background:var(--bg);color:var(--fg);font:14px "Segoe UI",sans-serif;overflow:hidden}
+header{grid-area:h;display:flex;align-items:center;gap:10px;padding:0 16px}header img{width:26px}#status{margin-left:auto;color:var(--mut)}
+nav{grid-area:n;display:flex;flex-direction:column;gap:20px;padding:12px;background:var(--s);overflow:auto}
+nav div,.row-btn{display:flex;flex-direction:column;gap:6px}
+button,select{font:inherit;color:inherit;background:var(--s2);border:1px solid transparent;border-radius:var(--r);padding:9px 14px;cursor:pointer;min-height:38px}
+select option{background:var(--bg)}
+button:hover{border-color:var(--mut)}button.on{background:var(--ac);color:var(--on)}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{grid-area:m;display:flex;flex-direction:column;gap:20px;padding:20px;overflow:auto;min-width:0}
+#kbd{width:100%;max-width:900px;margin:auto;padding:10px;background:var(--s);border-radius:calc(var(--r)*1.5);container-type:inline-size;flex:none}
+.row{display:flex}.key{flex:var(--w) 0 0;height:6cqw;margin:.25cqw;padding:.6cqw;background:var(--bg);border:1px solid var(--s2);border-radius:var(--r);font-size:max(10px,1.4cqw);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.key small{color:var(--ac)}
+#panel{background:var(--s);border-radius:calc(var(--r)*1.5);padding:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;flex:none}
+body[data-theme=wraith] #menu{margin-top:auto}body[data-theme=wraith] main{justify-content:space-between}body[data-theme=wraith] .key{background:#030303;border-color:var(--ac);color:var(--ac)}body[data-theme=wraith] #panel{min-height:35%;align-content:start}
+body[data-theme=evidence]{grid:"h" 48px "n" auto "m" 1fr/1fr;font-size:16px}body[data-theme=evidence] nav{flex-direction:row;justify-content:space-between;flex-wrap:wrap}body[data-theme=evidence] nav div{flex-direction:row;flex-wrap:wrap}body[data-theme=evidence] button{min-height:44px}
+body[data-theme=studio]{--r:12px;grid-template-columns:200px 1fr}body[data-theme=studio] nav{background:none;border-right:1px solid var(--s2)}body[data-theme=studio] main{padding:40px;gap:32px}body[data-theme=studio] #panel{background:none;border-top:1px solid var(--s2);border-radius:0}body[data-theme=studio] button{transition:background .12s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* composants communs */
+h2{margin:0;font-size:20px;flex:none}h3{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}p{margin:0;width:100%;color:var(--mut)}
+#menu button{display:flex;align-items:center;gap:10px;text-align:left}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{flex:1 1 260px;align-self:stretch;min-width:0}.card .body{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%}
+.switch i{width:36px;height:20px;border-radius:10px;background:var(--mut);position:relative;flex:none}.switch i::after{content:"";position:absolute;width:14px;height:14px;top:3px;left:3px;border-radius:50%;background:var(--bg);transition:left .12s}
+.switch[aria-checked=true] i{background:var(--ac)}.switch[aria-checked=true] i::after{left:19px}
+.swatch{width:32px;min-height:32px;height:32px;padding:0}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px}
+input[type=range]{accent-color:var(--ac);flex:1}input[type=color]{width:44px;height:34px;padding:0;border:0;background:none}
+
+
+/* Wraith Original : habitudes du site, modernisées */
+body[data-theme=wraith]{--r:9px;grid-template-columns:215px 1fr}
+body[data-theme=wraith] nav{padding:14px 0;gap:0}body[data-theme=wraith] :is(#profiles,#menu) button{background:none;border:0;border-radius:0;text-align:left;padding:12px 24px;color:var(--mut)}
+body[data-theme=wraith] :is(#profiles,#menu) button.on{color:var(--fg);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac),transparent 80%));box-shadow:inset -3px 0 var(--ac)}
+body[data-theme=wraith] h2{align-self:center;background:var(--s);padding:8px 40px;border-radius:10px;font-size:16px}
+body[data-theme=wraith] #kbd{background:#050505;max-width:910px;box-shadow:0 8px 24px #0007}
+body[data-theme=wraith] #panel{padding:0;background:none;gap:1px;margin-top:auto}body[data-theme=wraith] .card{background:var(--s);padding:18px 22px}body[data-theme=wraith] h3{color:var(--fg);text-transform:none;font-size:14px;letter-spacing:0}
+
+/* Evidence Based : grandes cibles, étapes lisibles, contraste */
+body[data-theme=evidence]{--r:8px;--mut:color-mix(in srgb,var(--fg),var(--bg) 18%);line-height:1.5}
+body[data-theme=evidence] nav{padding:10px 24px;border-bottom:2px solid var(--s2)}body[data-theme=evidence] #menu button.on,body[data-theme=evidence] #profiles button.on{text-decoration:underline;text-underline-offset:4px}
+body[data-theme=evidence] main{width:100%;max-width:1040px;margin:0 auto}body[data-theme=evidence] :focus-visible{outline-width:3px}
+body[data-theme=evidence] h3{text-transform:none;letter-spacing:0;font-size:17px;color:var(--fg)}
+body[data-theme=evidence] #panel{background:none;padding:0;flex-direction:column;align-items:stretch}body[data-theme=evidence] .card{flex:none;border:2px solid var(--s2);border-radius:var(--r);padding:18px}
+
+/* Studio Premium : espace, lignes fines, peu de couleur */
+body[data-theme=studio]{letter-spacing:.01em}body[data-theme=studio] header{border-bottom:1px solid var(--s2)}
+body[data-theme=studio] button{background:none;border-color:var(--s2)}body[data-theme=studio] button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+body[data-theme=studio] #menu button{border:0}body[data-theme=studio] h2{font-weight:300;font-size:30px}
+body[data-theme=studio] #kbd{background:none;border:1px solid var(--s2);padding:18px}body[data-theme=studio] .key{background:var(--s);border:0}
+body[data-theme=studio] #panel{padding:28px 0 0;gap:48px}body[data-theme=studio] h3{font-weight:400}
+
+
+.key{cursor:default}.key[role=button]{cursor:pointer}body .key.sel{background:color-mix(in srgb,var(--ac),transparent 60%);outline:2px solid var(--ac);color:var(--fg)}
+
+.key{position:relative}.key em{font-style:normal;font-weight:600;font-size:max(9px,1.15cqw);line-height:1}
+.key em.a{position:absolute;top:.6cqw;right:.5cqw;color:#ff9a2e}.key small{display:flex;justify-content:space-between}
+.key em.p,.key em.r{color:#ff4d4d}.key em.r.sep{color:#35d67a}
+body button.danger{border-color:#ff6b6b;color:var(--fg)}
+
+
+/* C. Verre flottant : fond coloré, profils en haut, dock en bas, panneaux en verre */
+body[data-theme=glass]{--r:12px;--gl:color-mix(in srgb,var(--fg) 8%,transparent);--edge:color-mix(in srgb,var(--fg) 18%,transparent);grid:"h" 56px "m" minmax(0,1fr) "n" auto/1fr;background:radial-gradient(90% 80% at 0 0,color-mix(in srgb,var(--ac),transparent 55%),transparent 60%),radial-gradient(80% 80% at 100% 70%,#0b5d8a66,transparent 60%),var(--bg)}
+body[data-theme=glass] header{background:none;padding:0 22px}
+body[data-theme=glass] nav{background:none;justify-self:center;padding:0 0 14px;overflow:visible}
+body[data-theme=glass] #profiles{position:fixed;top:9px;left:50%;transform:translateX(-50%);flex-direction:row;gap:4px;padding:4px;border-radius:22px;background:var(--gl);border:1px solid var(--edge)}
+body[data-theme=glass] #profiles button{border-radius:18px;min-height:30px;padding:4px 14px;background:none}
+body[data-theme=glass] #profiles button.on{background:var(--ac);color:var(--on)}
+body[data-theme=glass] #menu{flex-direction:row;gap:4px;padding:8px;border-radius:26px;background:var(--gl);border:1px solid var(--edge);backdrop-filter:blur(18px);box-shadow:0 14px 34px #0007}
+body[data-theme=glass] #menu button{flex-direction:column;justify-content:center;gap:4px;min-width:76px;padding:8px 10px;font-size:11px;background:none;border:0;border-radius:18px;transition:transform .14s,background .14s}
+body[data-theme=glass] #menu button:hover{transform:translateY(-5px);background:var(--gl)}
+body[data-theme=glass] #menu button.on{background:var(--edge);color:var(--fg)}
+body[data-theme=glass] #menu button.on svg{stroke:var(--ac)}body[data-theme=glass] #menu svg{width:22px;height:22px}
+body[data-theme=glass] main{align-items:center;padding:8px 24px 18px;gap:14px}
+body[data-theme=glass] h2{font-size:13px;font-weight:500;color:var(--mut)}
+body[data-theme=glass] #kbd{margin:0;max-width:940px;padding:14px;border-radius:22px;background:var(--gl);border:1px solid var(--edge);box-shadow:0 18px 44px #0006,inset 0 1px #ffffff1f}
+body[data-theme=glass] .key{background:var(--gl);border-color:var(--edge);border-radius:8px;transition:transform .1s,background .1s}
+body[data-theme=glass] .key[role=button]:hover{transform:translateY(-2px);background:var(--edge)}
+body[data-theme=glass] .key.sel{background:color-mix(in srgb,var(--ac),transparent 55%);box-shadow:0 0 16px color-mix(in srgb,var(--ac),transparent 40%)}
+body[data-theme=glass] #panel{width:100%;max-width:940px;background:none;border:0;padding:0;gap:12px;justify-content:center}
+body[data-theme=glass] .card{background:var(--gl);border:1px solid var(--edge);border-radius:18px;padding:16px;box-shadow:0 10px 26px #0004,inset 0 1px #ffffff14}
+
+/* animations communes : courtes, sans bloquer les clics */
+button{transition:transform .1s,background .12s,border-color .12s}button:active{transform:scale(.95)}
+#panel.enter .card{animation:rise .24s ease-out both}#panel.enter .card:nth-child(2){animation-delay:40ms}#panel.enter .card:nth-child(n+3){animation-delay:80ms}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--bg);letter-spacing:.4em;pointer-events:none;animation:bye .25s .65s forwards}
+#splash img{width:84px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.5) translateY(14px)}}@keyframes bye{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}#splash{display:none}}
+
+/* Wootility : graphite, réglages sous le clavier, mise à l’échelle en bloc */
+body[data-theme=wootility]{--r:8px;--s:color-mix(in srgb,var(--bg),var(--fg) 3%);--s2:color-mix(in srgb,var(--bg),var(--fg) 9%);--mut:color-mix(in srgb,var(--fg),var(--bg) 42%);grid:"h h" 56px "n m" minmax(0,1fr)/180px minmax(0,1fr);font-size:13px;transform-origin:0 0;position:fixed;top:0;left:0}
+body[data-theme=wootility] header{border-bottom:1px solid var(--s2);padding:0 18px}
+body[data-theme=wootility] #status{font-size:12px}
+body[data-theme=wootility] nav{background:none;border-right:1px solid var(--s2);padding:14px 10px;overflow:visible}
+body[data-theme=wootility] #profiles{position:absolute;top:10px;left:200px;flex-direction:row;gap:6px}
+body[data-theme=wootility] #profiles button{background:none;border:0;min-height:36px;color:var(--mut);padding:6px 16px}
+body[data-theme=wootility] #profiles button.on{background:var(--s2);color:var(--fg)}
+body[data-theme=wootility] #menu{gap:4px}
+body[data-theme=wootility] #menu button{background:none;border:0;color:var(--mut)}
+body[data-theme=wootility] #menu button.on{background:var(--s2);color:var(--fg)}
+body[data-theme=wootility] main{padding:18px 32px;gap:14px;align-items:center;min-height:0}
+body[data-theme=wootility] h2{display:none}
+body[data-theme=wootility] #kbd{margin:0;max-width:880px;background:none;border:0;padding:0}
+body[data-theme=wootility] .key{background:var(--s2);border:0;border-radius:7px}
+body[data-theme=wootility] .key.sel{background:var(--ac);color:var(--on);outline:0}
+body[data-theme=wootility] #panel{width:100%;max-width:880px;background:none;border-top:1px solid var(--s2);border-radius:0;padding:4px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 32px;align-items:start}
+body[data-theme=wootility] .card{padding:14px 0;border:0;background:none}
+body[data-theme=wootility] h3{text-transform:none;letter-spacing:0;font-size:13px;margin-bottom:8px}
+body[data-theme=wootility] .card b{font-size:24px;font-weight:500;min-width:96px}
+body[data-theme=wootility] .card button:not(.switch):not(.swatch){background:var(--s2)}
+body[data-theme=wootility] .card button.on{background:var(--ac);color:var(--on)}

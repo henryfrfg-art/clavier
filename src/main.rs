@@ -1,0 +1,262 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(dead_code)]
+mod backup;
+mod deadband;
+mod hid;
+mod kbd;
+mod keynames;
+mod lighting;
+mod other;
+mod polling;
+mod protocol;
+mod remap;
+mod socd;
+
+use lighting::Target;
+use serde_json::{json, Value};
+use std::sync::Mutex;
+
+/// Un seul accès au clavier à la fois.
+static HID: Mutex<()> = Mutex::new(());
+type R = Result<Value, String>;
+
+fn lock() -> std::sync::MutexGuard<'static, ()> {
+    HID.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[tauri::command(async)]
+fn layout() -> Value {
+    json!(kbd::ROWS.iter().map(|r| r.iter().map(|k|
+        json!({"id": format!("{}-{}", k.l, k.c), "w": k.w, "n": k.name})).collect::<Vec<_>>()
+    ).collect::<Vec<_>>())
+}
+
+#[tauri::command(async)]
+fn read_keys() -> R {
+    let _g = lock();
+    let s = protocol::read_all()?;
+    let keys: serde_json::Map<String, Value> = s.keys.iter()
+        .map(|((l, c), k)| (format!("{l}-{c}"), json!([k.mode, k.v[0], k.v[1], k.v[2], k.v[3]]))).collect();
+    Ok(json!({"profile": s.profile, "keys": keys}))
+}
+
+#[tauri::command(async)]
+fn switch_profile(target: u8) -> Result<u8, String> {
+    let _g = lock();
+    protocol::switch_profile(target)
+}
+
+#[tauri::command(async)]
+fn light_get() -> R {
+    let _g = lock();
+    let (p, l) = lighting::read(Target::Keyboard)?;
+    let effects: Vec<Value> = lighting::effects(Target::Keyboard).iter()
+        .map(|e| json!([e.code, e.name, e.speed, lighting::directions(Target::Keyboard, e.code)])).collect();
+    Ok(json!({"profile": p, "effect": l.effect(), "bright": l.brightness() + 1,
+              "rgb": l.rgb(), "speed": l.speed() + 1, "dir": l.dir(), "effects": effects}))
+}
+
+#[tauri::command(async)]
+fn light_set(profile: u8, effect: u8, bright: u8, rgb: [u8; 3], speed: u8, dir: Option<u8>) -> Result<String, String> {
+    let _g = lock();
+    let t = Target::Keyboard;
+    let (_, cur) = lighting::read(t)?;
+    let mut new = cur;
+    if effect != cur.effect() {
+        new = new.with_effect(t, effect);
+    }
+    new = new.with_levels(bright.saturating_sub(1), speed.saturating_sub(1)).with_color(rgb);
+    if let Some(d) = dir {
+        if lighting::directions(t, effect).iter().any(|x| x.0 == d) {
+            new = new.with_dir(d);
+        }
+    }
+    let saved = if profile == 1 { backup::auto_p1()? } else { String::new() };
+    lighting::set(t, profile, cur, new)?;
+    Ok(saved)
+}
+
+/// changes : (touche "l-c", réglage attendu, nouveau réglage) = [mode, v1, v2, v3, v4].
+#[tauri::command(async)]
+fn actuation_set(profile: u8, changes: Vec<(String, [u8; 5], [u8; 5])>) -> Result<String, String> {
+    let _g = lock();
+    let ks = |a: [u8; 5]| protocol::KeySetting { mode: a[0], v: [a[1], a[2], a[3], a[4]] };
+    let mut list = Vec::new();
+    for (id, old, new) in changes {
+        let (l, c) = id.split_once('-').ok_or("Touche inconnue")?;
+        let key = (l.parse().map_err(|_| "Touche inconnue")?, c.parse().map_err(|_| "Touche inconnue")?);
+        list.push((key, ks(old), ks(new)));
+    }
+    let saved = if profile == 1 { backup::auto_p1()? } else { String::new() };
+    protocol::set_keys(profile, &list)?;
+    Ok(saved)
+}
+
+fn key(id: &str) -> Result<(u8, u8), String> {
+    let (l, c) = id.split_once('-').ok_or("Touche inconnue")?;
+    Ok((l.parse().map_err(|_| "Touche inconnue")?, c.parse().map_err(|_| "Touche inconnue")?))
+}
+
+fn all_keys() -> impl Iterator<Item = (String, usize, usize)> {
+    kbd::ROWS.iter().flat_map(|r| r.iter()).map(|k| (format!("{}-{}", k.l, k.c), k.l as usize, k.c as usize))
+}
+
+#[tauri::command(async)]
+fn remap_get() -> R {
+    let _g = lock();
+    let (p, blk) = remap::export()?;
+    let map: serde_json::Map<String, Value> = all_keys()
+        .map(|(id, l, c)| (id, json!(blk[remap::offset(l, c) + 1]))).collect();
+    Ok(json!({"profile": p, "map": map, "targets": keynames::all()}))
+}
+
+#[tauri::command(async)]
+fn remap_set(profile: u8, ids: Vec<String>, code: u8) -> Result<(), String> {
+    let _g = lock();
+    if remap::export()?.0 != profile {
+        return Err("Le profil a changé : relis la page.".into());
+    }
+    if profile == 1 {
+        backup::auto_p1()?;
+    }
+    for id in ids {
+        let (l, c) = key(&id)?;
+        if (l, c) == (5, 12) {
+            return Err("La touche Fn ne se remappe pas.".into());
+        }
+        remap::set_key(l as usize, c as usize, code, profile == 1)?;
+    }
+    Ok(())
+}
+
+#[tauri::command(async)]
+fn band_get() -> R {
+    let _g = lock();
+    let (p, blk) = deadband::export()?;
+    let map: serde_json::Map<String, Value> = all_keys()
+        .map(|(id, l, c)| { let o = deadband::offset(l, c); (id, json!([blk[o], blk[o + 1]])) }).collect();
+    Ok(json!({"profile": p, "map": map}))
+}
+
+#[tauri::command(async)]
+fn band_set(profile: u8, changes: Vec<(String, (u8, u8), (u8, u8))>) -> Result<(), String> {
+    let _g = lock();
+    let mut list: Vec<deadband::Change> = Vec::new();
+    for (id, old, new) in changes {
+        list.push((key(&id)?, old, new));
+    }
+    if profile == 1 {
+        backup::auto_p1()?;
+    }
+    deadband::set_keys(profile, &list, profile == 1)
+}
+
+#[tauri::command(async)]
+fn poll_get() -> Result<Option<u16>, String> {
+    let _g = lock();
+    Ok(polling::code_to_hz(polling::read_rate()?))
+}
+
+#[tauri::command(async)]
+fn poll_set(hz: u16) -> Result<(), String> {
+    let _g = lock();
+    let code = polling::RATES.iter().find(|r| r.0 == hz).ok_or("Valeur refusée")?.1;
+    polling::change(code, &|_| {}).map(|_| ())
+}
+
+#[tauri::command(async)]
+fn socd_get() -> R {
+    let _g = lock();
+    let (p, c) = socd::read()?;
+    let pairs: Vec<[u8; 3]> = c.entries.iter().map(|e| [e.model, e.k1, e.k2]).collect();
+    Ok(json!({"profile": p, "on": c.switch, "pairs": pairs, "targets": keynames::all()}))
+}
+
+#[tauri::command(async)]
+fn socd_set(profile: u8, on: bool, pairs: Vec<[u8; 3]>) -> Result<(), String> {
+    let _g = lock();
+    let (_, cur) = socd::read()?;
+    let mut new = cur.clone();
+    new.switch = on;
+    new.entries = pairs.iter().map(|p| socd::Entry { model: p[0], k1: p[1], k2: p[2] }).collect();
+    if profile == 1 {
+        backup::auto_p1()?;
+    }
+    socd::set(profile, &cur, &new)
+}
+
+/// Accueil : appareils branchés (lecture des noms USB uniquement).
+#[tauri::command(async)]
+fn devices() -> R {
+    let api = hidapi::HidApi::new().map_err(|e| e.to_string())?;
+    let mut names = std::collections::BTreeSet::new();
+    let (mut keyboard, mut mouse) = (false, false);
+    for d in api.device_list() {
+        keyboard |= d.vendor_id() == protocol::VID && d.product_id() == protocol::PID;
+        let name = format!("{} {}", d.manufacturer_string().unwrap_or(""), d.product_string().unwrap_or(""));
+        let low = name.to_lowercase();
+        mouse |= (d.vendor_id() == 0x3554 && d.product_id() == 0xf523) || low.contains("terra") || low.contains("teevolution");
+        names.insert(format!("{} [{:04x}:{:04x}]", name.trim(), d.vendor_id(), d.product_id()));
+    }
+    Ok(json!({"keyboard": keyboard as u8, "mouse": mouse as u8, "names": names}))
+}
+
+fn flags(s: other::State) -> [bool; 5] {
+    [s.win, s.shift_tab, s.alt_tab, s.alt_f4, s.six_key]
+}
+
+#[tauri::command(async)]
+fn other_get() -> R {
+    let _g = lock();
+    let (p, s) = other::read()?;
+    Ok(json!({"profile": p, "flags": flags(s)}))
+}
+
+#[tauri::command(async)]
+fn other_set(profile: u8, f: [bool; 5]) -> Result<(), String> {
+    let _g = lock();
+    let (_, cur) = other::read()?;
+    let new = other::State { win: f[0], shift_tab: f[1], alt_tab: f[2], alt_f4: f[3], six_key: f[4] };
+    other::set(profile, cur, new)
+}
+
+#[tauri::command(async)]
+fn backup_now() -> Result<String, String> {
+    let _g = lock();
+    backup::export()
+}
+
+use tauri_plugin_updater::UpdaterExt;
+
+#[tauri::command]
+fn app_version(app: tauri::AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+/// Uniquement au clic : rien ne contacte Internet tout seul.
+#[tauri::command]
+async fn update_check(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let up = app.updater().map_err(|e| e.to_string())?;
+    Ok(up.check().await.map_err(|e| e.to_string())?.map(|u| u.version))
+}
+
+/// Télécharge, vérifie la signature, installe et relance.
+#[tauri::command]
+async fn update_install(app: tauri::AppHandle) -> Result<(), String> {
+    let up = app.updater().map_err(|e| e.to_string())?;
+    if let Some(u) = up.check().await.map_err(|e| e.to_string())? {
+        u.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+        app.restart();
+    }
+    Ok(())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
+        ])
+        .run(tauri::generate_context!())
+        .expect("erreur au lancement");
+}

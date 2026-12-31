@@ -1,0 +1,23 @@
+/* Intro : la touche tombe, s'enfonce, une onde part, puis l'accueil apparaît. */
+#splash{background:#101115;color:#eceef2;font:600 15px "Segoe UI",sans-serif;animation:bye .22s .78s forwards}
+#splash img{width:96px;animation:key .62s cubic-bezier(.3,1.5,.5,1) both}
+#splash img::after{content:""}
+#splash b{animation:word .35s .3s both}
+#splash::after{content:"";position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-78px 0 0 -60px;border:2px solid #8b7cff;border-radius:30px;opacity:0;animation:wave .5s .34s ease-out}
+@keyframes key{0%{opacity:0;transform:translateY(-46px) scale(.8)}55%{opacity:1;transform:translateY(0)}72%{transform:translateY(9px) scale(1.06,.9)}100%{transform:none}}
+@keyframes wave{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes word{from{opacity:0;letter-spacing:.9em}}
+/* Accueil : les éléments arrivent l'un après l'autre. */
+#ht{animation:drop .4s .78s both}#home .hc{animation:come .42s .84s backwards}#home .hc+.hc{animation-delay:.9s}#hv,#hn{animation:word .3s 1s backwards}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}@keyframes come{from{opacity:0;transform:translateY(22px) scale(.95)}}
+/* Survol : présélection avant le clic. */
+button,.key[role=button]{transition:transform .14s cubic-bezier(.3,1.6,.5,1),background-color .12s,border-color .12s,box-shadow .14s,color .12s!important}
+body button:not(:disabled):hover,#home #hm button:hover{transform:translateY(-2px);box-shadow:0 0 0 1px color-mix(in srgb,var(--ac,#8b7cff),transparent 35%),0 6px 14px #0004}
+body .key[role=button]:hover,body .key[role=button]:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 2px var(--ac),0 6px 12px #0005}
+#home .hc:hover{box-shadow:0 0 0 1px #8b7cff,0 16px 34px #0007}
+/* Clic et sélection. */
+body button:active,#home button:active,body .key[role=button]:active{transform:scale(.94);transition-duration:.05s!important}
+.key.sel{animation:pick .22s ease-out}button.on{animation:pick .22s ease-out}
+@keyframes pick{50%{transform:scale(1.08)}}
+.mp,#panel.enter .card{animation-duration:.26s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#splash{display:none}}

@@ -1,0 +1,45 @@
+{
+    "productName":  "Clavier",
+    "version":  "0.1.0",
+    "identifier":  "fr.ninod.clavier",
+    "build":  {
+                  "frontendDist":  "ui"
+              },
+    "app":  {
+                "withGlobalTauri":  true,
+                "security":  {
+                                 "csp":  null
+                             },
+                "windows":  [
+                                {
+                                    "title":  "Clavier",
+                                    "width":  1200,
+                                    "height":  780,
+                                    "minWidth":  900,
+                                    "minHeight":  600
+                                }
+                            ]
+            },
+    "bundle":  {
+                   "icon":  [
+                                "icons/icon.ico",
+                                "icons/icon.png"
+                            ],
+                   "active":  true,
+                   "targets":  [
+                                   "nsis"
+                               ],
+                   "createUpdaterArtifacts":  true
+               },
+    "plugins":  {
+                    "updater":  {
+                                    "pubkey":  "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk4MzM2RUQ1MTk5MjA3OEIKUldTTEI1SVoxVzR6bUN0TER3M3VsRzFqVEJMV3VZdUFycjhIejFsM3QyNjlrNGV4aDJPdDNRQUMK",
+                                    "endpoints":  [
+                                                      "https://github.com/henryfrfg-art/clavier/releases/latest/download/latest.json"
+                                                  ],
+                                    "windows":  {
+                                                    "installMode":  "passive"
+                                                }
+                                }
+                }
+}
