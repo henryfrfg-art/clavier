@@ -27,6 +27,36 @@ call('devices').then(d => {
   $('#hn').textContent = `${d.mouse + d.keyboard} appareil(s) reconnu(s)`;
 }).catch(e => $('#hn').textContent = 'Erreur : ' + e);
 call('app_version').then(v => $('#hv').textContent = 'Version ' + v);
+// Clavier Wooting ou VIA/Vial : lecture seule, aucune commande d'écriture n'est appelée.
+async function showKeyboard(dev) {
+  const view = make('div', '<button aria-label="Retour">←</button><h2></h2><div></div>'); view.id = 'hk';
+  const body = view.lastElementChild, add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; body.append(e); return e; };
+  let session;
+  view.firstElementChild.onclick = async () => { view.remove(); try { await session?.close(); } catch {} };
+  view.querySelector('h2').textContent = dev.productName || 'Clavier'; add('p', 'Lecture…'); home.append(view);
+  try {
+    session = await OpenKeyboard.driverFor(dev).open(dev, () => navigator.hid.getDevices());
+    const id = await session.readIdentity(); body.textContent = '';
+    add('p', id.vendorName + ' · firmware ' + id.firmwareVersion + ' · lecture seule' + (id.hardwareVerified ? '' : ' · modèle non vérifié'));
+    if (session.profiles) {
+      const active = await session.profiles.readActiveSlot();
+      for (const s of await session.profiles.listProfiles()) {
+        const p = await session.profiles.readProfile(s.slot);
+        add('p', (s.slot === active ? '● ' : '○ ') + s.name + ' : actuation ' + p.actuationMillimeters.toFixed(2) + ' mm, rapid trigger ' + (p.rapidTrigger.enabled ? 'activé' : 'désactivé'));
+      }
+    }
+    if (session.keymap) {
+      const map = await session.keymap.readKeymap(), board = add('div', ''); board.className = 'kmap';
+      const u = 590 / Math.max(...map.physicalKeys.map(k => k.x + k.width));
+      board.style.height = Math.max(...map.physicalKeys.map(k => k.y + k.height)) * u + 'px';
+      for (const k of map.physicalKeys) {
+        const e = document.createElement('i');
+        e.textContent = map.layers[0]?.[k.matrixRow]?.[k.matrixColumn]?.label ?? '';
+        Object.assign(e.style, {left: k.x*u+'px', top: k.y*u+'px', width: k.width*u-3+'px', height: k.height*u-3+'px'}); board.append(e);
+      }
+    }
+  } catch (e) { add('p', 'Erreur : ' + e.message); }
+}
 // Autres appareils gaming branchés : nommés ici, et identifiés au clic si un pilote existe.
 async function others() {
   let found; try { found = await call('gaming_list'); } catch { return; }
@@ -38,6 +68,10 @@ async function others() {
       b.textContent = name + ' · lecture…';
       try {
         const [vendor, product] = id.split(':').map(x => parseInt(x, 16));
+        const lib = src => new Promise((ok, ko) => document.head.append(Object.assign(document.createElement('script'), {src, onload: ok, onerror: ko})));
+        if (!window.OpenKeyboard) await lib('ok.js');
+        const kb = (await navigator.hid.getDevices()).find(d => d.vendorId === vendor && d.productId === product && OpenKeyboard.isSupportedKeyboard(d));
+        if (kb) { b.textContent = name; await showKeyboard(kb); return; }
         if (!window.OpenMouse) await new Promise((ok, ko) => document.head.append(Object.assign(document.createElement('script'), {src: 'om.js', onload: ok, onerror: ko})));
         const dev = (await navigator.hid.getDevices()).find(d => d.vendorId === vendor && d.productId === product && OpenMouse.clientSupportScore(d) > 0);
         if (!dev) { b.textContent = name + ' · détecté, pas encore réglable'; return; }

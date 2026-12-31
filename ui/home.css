@@ -31,3 +31,6 @@
 #home #ub button{font-size:14px;padding:8px 14px;border-radius:9px;margin-right:8px}#home #ub .yes{background:#e8e9ee;color:#17181c}
 #hl{position:absolute;left:30px;right:30px;top:468px;max-height:100px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #home #hl button{font-size:12px;padding:6px 12px;border-radius:9px}
+#hk{position:absolute;inset:0;background:#101115;padding:22px;overflow:auto;z-index:2;animation:come .25s}#hk h2{display:block;font-size:20px;margin:14px 0;text-transform:none;letter-spacing:0}#hk p{margin:0 0 8px;color:#c6c9d2}
+#home #hk>button{width:40px;height:40px;border-radius:50%;font-size:20px}
+.kmap{position:relative;margin-top:14px}.kmap i{position:absolute;background:#1a1c22;border-radius:5px;font-style:normal;font-size:10px;display:grid;place-items:center;overflow:hidden}

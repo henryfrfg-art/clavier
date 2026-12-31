@@ -211,7 +211,8 @@ fn gaming_list() -> R {
     let mut out = std::collections::BTreeMap::new();
     for d in api.device_list() {
         let w60 = d.vendor_id() == protocol::VID && d.product_id() == protocol::PID;
-        if w60 || !GAMING.contains(&d.vendor_id()) {
+        let via = d.usage_page() == 0xff60 && d.usage() == 0x61; // claviers VIA/Vial
+        if w60 || !(via || GAMING.contains(&d.vendor_id())) {
             continue;
         }
         let name = d.product_string().unwrap_or("").trim();
