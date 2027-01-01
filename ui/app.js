@@ -45,7 +45,8 @@ function look() {
 }
 // Tous les thèmes : la petite fenêtre est agrandie en bloc, sans changer la mise en page.
 function fit() {
-  const b = document.body.style, k = Math.min(innerWidth/1200, innerHeight/780);
+  // Petite fenêtre : tout rétrécit avec elle. Grande fenêtre : on agrandit peu, on gagne surtout de la place.
+  const b = document.body.style, raw = Math.min(innerWidth/1200, innerHeight/780), k = raw < 1 ? raw : Math.min(1 + (raw-1)*.3, 1.25);
   Object.assign(b, {position: 'fixed', left: '0', top: '0', transformOrigin: '0 0', width: innerWidth/k+'px', height: innerHeight/k+'px', transform: `scale(${k})`});
 }
 addEventListener('resize', fit);

@@ -41,3 +41,11 @@ body[data-theme=atelier]{--r:4px}body[data-theme=atelier] nav{border-right:1px s
 .q{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin-left:8px;border:1px solid currentColor;border-radius:50%;font-size:11px;cursor:help;vertical-align:middle}
 .q:hover::after,.q:focus::after{content:attr(data-tip);position:absolute;left:-40px;top:24px;z-index:20;width:230px;padding:10px;border:1px solid var(--ac);border-radius:10px;background:var(--bg);color:var(--fg);font-size:12px;font-weight:400;line-height:1.4;letter-spacing:normal;text-transform:none;white-space:normal;text-align:left}
 #batt{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:12px;align-items:center;background:var(--bg);color:var(--fg);border:2px solid #f5a524;border-radius:12px;padding:10px 14px;font:14px "Segoe UI",sans-serif}
+/* Touches aux couleurs de la palette, texte toujours contrasté. */
+body[data-theme] #kbd .key{background:color-mix(in srgb,var(--bg),var(--ac) 26%);color:var(--fg);border:1px solid color-mix(in srgb,var(--ac),transparent 35%)}
+body[data-theme] #kbd .key em{color:var(--fg)}body[data-theme] #kbd .key em.p,body[data-theme] #kbd .key em.r{opacity:.8}body[data-theme] #kbd .key em.r.sep{text-decoration:underline}
+body[data-theme] #kbd .key.sel{background:var(--ac);color:var(--on);outline:2px solid var(--fg)}body[data-theme] #kbd .key.sel em{color:var(--on);opacity:1}
+/* Le bouton du guide ne s'affiche que sur l'accueil. */
+html:has(#home.gone) #help,html:has(#hm.on) #help{display:none}
+@media (min-width:1500px){body[data-theme] #kbd,body[data-theme] #panel{width:100%;max-width:1150px;margin-left:auto;margin-right:auto}}
+body{user-select:none}
