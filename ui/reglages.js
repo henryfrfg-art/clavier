@@ -21,6 +21,12 @@ function draw() {
   const top = box.scrollTop;
   box.replaceChildren(
     el('header', {}, el('h2', {textContent: 'Réglages'}), btn('Fermer', false, () => veil.hidden = true)),
+    el('h3', {textContent: 'Noms des profils (gardés sur ce PC)'}),
+    el('div', {className: 'opts'}, ...[1,2,3,4].map(p => {
+      const i = el('input', {value: names()[p-1] || '', placeholder: 'Profil ' + p, maxLength: 16, ariaLabel: 'Nom du profil ' + p});
+      i.onchange = () => { const n = names(); n[p-1] = i.value.trim(); localStorage.setItem('noms', JSON.stringify(n)); nav(); };
+      return i;
+    }), btn('Réinitialiser les noms', false, () => { localStorage.removeItem('noms'); nav(); draw(); })),
     ...group('Thème', THEMES, 'theme', 'wootility'),
     ...group('Disposition', {'0': 'QWERTY', '1': 'AZERTY'}, 'az', '0'),
     ...group('Palette', Object.fromEntries(Object.keys(PAL).map(n => [n, n])), 'pal', 'Obsidian'),

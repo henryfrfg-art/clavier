@@ -1,4 +1,22 @@
-const call = window.__TAURI__.core.invoke, $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
+// Les lectures du clavier sont gardées en mémoire : une page déjà lue s'affiche tout de suite.
+// Toute écriture, tout changement de profil ou relecture vide cette mémoire.
+const READS = ['light_get','remap_get','band_get','poll_get','socd_get','other_get'], memo = new Map();
+const call = (cmd, args) => {
+  const invoke = window.__TAURI__.core.invoke;
+  if (!READS.includes(cmd)) {
+    if (!/_set$|^switch_profile$|^read_keys$/.test(cmd)) return invoke(cmd, args);
+    memo.clear(); return invoke(cmd, args).finally(() => memo.clear());
+  }
+  if (!memo.has(cmd)) { const p = invoke(cmd, args); memo.set(cmd, p); p.catch(() => memo.get(cmd) === p && memo.delete(cmd)); }
+  return memo.get(cmd).then(v => structuredClone(v));
+};
+// Retour sur la fenêtre : le clavier a pu être réglé entre-temps (touche Fn, autre logiciel).
+addEventListener('focus', () => memo.clear());
+// Après le démarrage, les pages sont lues à l'avance, une par une.
+async function preload() { for (const c of READS) { try { await call(c); } catch {} } }
+const names = () => { try { return JSON.parse(localStorage.getItem('noms')) || []; } catch { return []; } };
+const profileName = p => names()[p-1] || 'Profil '+p;
 const PAL = {Graphite:'17181C E8E9EE',Obsidian:'111318 8B7CFF',Cyberpunk:'10121B 00E5FF',Solar:'17130F FF9D00',Voltage:'151512 E9F542',Crimson:'171114 FF4268',Emerald:'101915 27D69B',Sapphire:'101522 438BFF',Amethyst:'19121D C477FF',Arctic:'101A20 76E4E8',Sakura:'1B1319 FF91C8',Copper:'1B1512 D98B55',Glacier:'EAF0F5 397DCE',Ivory:'F4F0E7 B78A42',Lavender:'F0ECF8 9171D5','Acid Lime':'141711 B7F34A',Calme:'1B1D20 E9EBEE',Relief:'15171A 7DB4FF',Atelier:'191A1C F2B45A'};
 const THEMES = {wootility:'Wootility',wraith:'Wraith Original',evidence:'Evidence Based',studio:'Studio Premium',glass:'Floating Glass',calme:'Calme',relief:'Relief',atelier:'Atelier'};
 const PAGES = ['Keymap','Actuation','Dead band','Polling','SOCD','Éclairage','Autre'];
@@ -45,7 +63,7 @@ function keyboard(keys = cache[profile] || {}) {
     d.style.setProperty('--w', k.w); return d; }))));
 }
 function nav() {
-  $('profiles').replaceChildren(...[1,2,3,4].map(p => btn('Profil '+p, p===profile, () => go(p))));
+  $('profiles').replaceChildren(...[1,2,3,4].map(p => btn(profileName(p), p===profile, () => go(p))));
   $('menu').replaceChildren(...PAGES.map(n => { const b = btn(n, n===page, () => { page = n; sel.clear(); form = null; tags = {}; nav(); const box = $('panel'); box.replaceChildren(); box.classList.add('enter'); panel().then(() => setTimeout(() => box.classList.remove('enter'), 400)); }); b.prepend(icon(n)); return b; }));
 }
 async function run(text, fn) { say(text); try { say((await fn()) || 'Prêt'); } catch (e) { say('Erreur : '+e); } }
@@ -154,5 +172,5 @@ const remember = () => { try { localStorage.setItem('etat', JSON.stringify({prof
   look(); rows = await call('layout');
   try { const e = JSON.parse(localStorage.getItem('etat')); if (e) { profile = e.profile; cache = e.cache; } } catch {}
   keyboard(); nav(); if (cache[profile]) panel();
-  await refresh(); remember(); panel();
+  await refresh(); remember(); await panel(); preload();
 })();

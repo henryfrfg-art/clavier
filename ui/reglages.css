@@ -26,3 +26,4 @@ body[data-theme=wraith] #kbd{background:color-mix(in srgb,#050505,var(--ac) 16%)
 body[data-theme=calme]{--r:8px}
 body[data-theme=relief]{--r:14px}body[data-theme=relief] .key{box-shadow:0 4px 0 #0008;border:0;background:var(--t2)}body[data-theme=relief] .key.sel{background:var(--ac);color:var(--on)}
 body[data-theme=atelier]{--r:4px}body[data-theme=atelier] nav{border-right:1px solid var(--t2);padding:14px 10px}body[data-theme=atelier] #menu button{justify-content:flex-start}
+#set input{width:132px;font:inherit;color:var(--fg);background:var(--t1);border:1px solid var(--t2);border-radius:8px;padding:8px 10px}
