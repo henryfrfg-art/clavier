@@ -63,7 +63,7 @@ async function others() {
   const list = $('#hl'), key = JSON.stringify(found);
   if (list.dataset.k === key) return; list.dataset.k = key;
   list.replaceChildren(...Object.entries(found).map(([id, name]) => {
-    const b = make('button'); b.textContent = name;
+    const b = make('button'); name = window.PERIHUB?.[id] ?? name; b.textContent = name;
     b.onclick = async () => {
       b.textContent = name + ' · lecture…';
       try {
