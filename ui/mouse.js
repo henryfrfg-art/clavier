@@ -41,7 +41,8 @@ const MOUSE = '<path d="M296 8C345 8 363 35 362 75C360 105 353 122 361 155C368 1
 function show(s, message) {
   label.previousElementSibling.textContent = s.name;
   label.textContent = 'Souris · connectée' + (s.batteryPercent == null ? '' : ' · ' + s.batteryPercent + ' %');
-  localStorage.setItem('souris', label.textContent);
+  localStorage.setItem('souris', label.textContent); localStorage.setItem('souris-nom', s.name);
+  if (client?.device) localStorage.setItem('souris-id', [client.device.vendorId, client.device.productId].map(v => v.toString(16).padStart(4, '0')).join(':'));
   const act = async fn => {
     if (busy || !client) return; busy = true; box.classList.add('wait');
     try { await fn(); show(await client.readStatus(), 'Appliqué et relu.'); }
@@ -95,7 +96,7 @@ async function disconnect() {
 }
 // Connectée dès le lancement, et gardée tant que l'appli est ouverte.
 let last = null, open = false;
-function lost(message) { last = null; label.textContent = 'Souris · non connectée'; idle(message); }
+function lost(message) { last = null; ['souris','souris-nom','souris-id'].forEach(k => localStorage.removeItem(k)); label.previousElementSibling.textContent = 'Souris'; label.textContent = 'Souris · non connectée'; idle(message); }
 // Relit la souris ; si elle a été débranchée, on la relâche et on la recherche à nouveau.
 async function check() {
   if (busy) return;

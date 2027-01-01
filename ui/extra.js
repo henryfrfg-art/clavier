@@ -20,7 +20,7 @@ const EXTRA = {
     const set = (ids, make) => write2('band_set', {profile: s.profile, changes: ids.map(i => [i, s.map[i], make(s.map[i])])});
     const first = s.map[[...sel][0]];
     const slider = (title, n) => { const out = el('b', {textContent: mm(first[n])+' mm'}), r = el('input', {type:'range', min:0, max:50, value:first[n], ariaLabel:title, oninput: () => out.textContent = mm(r.value)+' mm', onchange: () => set([...sel], old => n ? [old[0], +r.value] : [+r.value, old[1]])}); return card(title, r, out); };
-    show(card(`Sélection : ${sel.size} touche(s)`, btn('Tout', false, () => { sel = new Set(Object.keys(s.map)); panel(); }), btn('Aucune', false, () => { sel.clear(); panel(); })),
+    show(card(`Sélection : ${sel.size} touche(s)`, btn('Tout', sel.size === Object.keys(s.map).length, () => { sel = new Set(sel.size === Object.keys(s.map).length ? [] : Object.keys(s.map)); panel(); })),
       ...(first ? [slider('Zone morte haute', 0), slider('Zone morte basse', 1)] : [card('Réglage', el('p',{textContent:'Clique sur des touches.'}))]),
       card('Réinitialisation', reset('Réinitialiser le dead band (0 mm)', () => set(Object.keys(s.map), () => [0,0]))));
   },

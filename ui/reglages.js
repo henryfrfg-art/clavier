@@ -26,12 +26,18 @@ const text = el('textarea', {placeholder: 'Qu’as-tu fait ? Qu’attendais-tu ?
 const out = el('textarea', {readOnly: true, rows: 7, ariaLabel: 'Rapport'});
 let info = '';
 const fill = () => out.value = `Appareil : ${kind.value}\nModèle : ${model.value || 'non précisé'}\nProblème : ${issue.value}\nDescription : ${text.value}\n\n${info}`;
-[kind, issue, model, text].forEach(e => e.oninput = fill);
+// Le modèle est rempli tout seul, mais reste modifiable.
+let edited = false, auto = {};
+const prefill = () => { if (!edited) model.value = auto[kind.value] || ''; fill(); };
+[issue, text].forEach(e => e.oninput = fill);
+kind.oninput = () => { edited = false; prefill(); };
+model.oninput = () => { edited = true; fill(); };
 async function detect() {
   let version = '?', found = {}, d = {};
   try { version = await call('app_version'); found = await call('gaming_list'); d = await call('devices'); } catch {}
   info = `Version : ${version}\nWraith W60 : ${d.keyboard ? 'détecté' : 'non détecté'}\nSouris : ${localStorage.getItem('souris') || 'aucune connectée'}\nAutres appareils : ${Object.entries(found).map(([i, n]) => n + ' [' + i + ']').join(', ') || 'aucun'}`;
-  fill();
+  auto = {Souris: localStorage.getItem('souris-nom') || '', Clavier: d.keyboard ? 'Wraith W60' : Object.entries(found).map(([i, n]) => window.PERIHUB?.[i] ?? n).join(', ')};
+  prefill();
 }
 const copy = btn('Copier le rapport', false, async () => {
   try { await navigator.clipboard.writeText(out.value); copy.textContent = 'Rapport copié'; } catch { out.select(); copy.textContent = 'Appuie sur Ctrl+C'; }
@@ -49,6 +55,13 @@ const share = async (cmd, args) => {
   catch (e) { shareNote = 'Erreur : ' + e; }
   draw();
 };
+async function remove(path) {
+  const id = 'del:' + (path || '*');
+  if (armed !== id) { armed = id; return draw(); }
+  armed = '';
+  try { await call('backup_delete', {path}); note = 'Supprimé.'; } catch (e) { note = 'Erreur : ' + e; }
+  load();
+}
 function draw() {
   const group = (title, map, key, def) => [el('h3', {textContent: title}), el('div', {className: 'opts'}, ...Object.entries(map).map(([v, n]) => {
     const b = btn(n, pref(key, def) === v, () => {
@@ -86,7 +99,9 @@ function draw() {
       load();
     })),
     el('p', {textContent: note}),
-    el('div', {className: 'opts'}, ...saves.slice(0, 8).map(p => btn((armed === p ? 'Confirmer : ' : 'Restaurer : ') + label(p), armed === p, () => restore(p)))),
+    ...saves.slice(0, 8).map(p => el('div', {className: 'opts save'}, btn((armed === p ? 'Confirmer : ' : 'Restaurer : ') + label(p), armed === p, () => restore(p)),
+      btn(armed === 'del:' + p ? 'Confirmer la suppression' : 'Supprimer', armed === 'del:' + p, () => remove(p)))),
+    ...(saves.length ? [el('div', {className: 'opts'}, btn(armed === 'del:*' ? 'Confirmer : tout supprimer (' + saves.length + ')' : 'Supprimer toutes les sauvegardes', armed === 'del:*', () => remove(null)))] : []),
     el('p', {textContent: 'Restauration possible sur les profils 2 à 4 : choisis d’abord le profil de la sauvegarde.'}));
   box.scrollTop = top;
 }

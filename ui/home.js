@@ -23,7 +23,9 @@ addEventListener('mouseup', e => { if (e.button === 3) { e.preventDefault(); toH
 call('devices').then(d => {
   const [ms, kb] = home.querySelectorAll('small');
   if (!ms.textContent.includes('connectée')) ms.textContent = d.mouse ? 'Souris · détectée' : 'Souris · non reconnue';
-  kb.textContent = d.keyboard ? 'Clavier · détecté' : 'Aucun Wraith W60 détecté';
+  kb.textContent = d.keyboard ? 'Clavier · détecté' : 'Aucun clavier compatible détecté';
+  kb.previousElementSibling.textContent = d.keyboard ? 'Wraith W60' : 'Clavier';
+  if (!d.mouse && !localStorage.getItem('souris')) ms.previousElementSibling.textContent = 'Souris';
   $('#hn').textContent = `${d.mouse + d.keyboard} appareil(s) reconnu(s)`;
 }).catch(e => $('#hn').textContent = 'Erreur : ' + e);
 call('app_version').then(v => $('#hv').textContent = 'Version ' + v);
@@ -66,6 +68,7 @@ async function showKeyboard(dev) {
 // Autres appareils gaming branchés : nommés ici, et identifiés au clic si un pilote existe.
 async function others() {
   let found; try { found = await call('gaming_list'); } catch { return; }
+  delete found[localStorage.getItem('souris-id')]; // la souris connectée a déjà sa carte
   const list = $('#hl'), key = JSON.stringify(found);
   if (list.dataset.k === key) return; list.dataset.k = key;
   list.replaceChildren(...Object.entries(found).map(([id, name]) => {

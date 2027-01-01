@@ -36,3 +36,4 @@ body[data-theme=atelier]{--r:4px}body[data-theme=atelier] nav{border-right:1px s
 #guide .opts{justify-content:center;margin-top:12px}#guide button{background:var(--t1);color:var(--fg)}#guide button.on{background:var(--ac);color:var(--on)}
 .demo{display:flex;justify-content:center;gap:10px;height:76px;align-items:center}.demo span{min-width:46px;padding:12px;border-radius:10px;background:var(--t2);box-shadow:0 5px 0 #0008;animation:press 1.6s infinite}
 @keyframes press{0%,60%,100%{transform:none}30%{transform:translateY(5px);box-shadow:0 0 0 #0008;background:var(--ac);color:var(--on)}}
+.opts.save{margin-bottom:6px}

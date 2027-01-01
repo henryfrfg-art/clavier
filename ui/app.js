@@ -126,7 +126,8 @@ async function panel() {
 function actuation(show) {
   const keys = cache[profile] || {}, ids = [...sel].filter(i => keys[i]), first = keys[ids[0]];
   const pick = list => { sel = new Set(list); form = null; panel(); };
-  const select = card(`Sélection : ${ids.length} touche(s)`, btn('Tout', false, () => pick(Object.keys(keys))), btn('ZQSD / WASD', false, () => pick(['2-2','3-2','3-3','3-4'])), btn('Aucune', false, () => pick([])), btn('Relire le clavier', false, () => refresh().then(panel)),
+  const ZQ = ['2-2','3-2','3-3','3-4'], all = ids.length > 0 && ids.length === Object.keys(keys).length, zq = ids.length === 4 && ZQ.every(i => sel.has(i));
+  const select = card(`Sélection : ${ids.length} touche(s)`, btn('Tout', all, () => pick(all ? [] : Object.keys(keys))), btn('ZQSD / WASD', zq, () => pick(zq ? [] : ZQ)), btn('Relire le clavier', false, () => refresh().then(panel)),
     reset('Réinitialiser l’actuation (61 touches, 1,70 mm)', () => write(Object.entries(keys).map(([i,o]) => [i, o, [0,85,85,o[3],o[4]]]).filter(c => String(c[1]) !== String(c[2])), false)));
   if (!first) return show(select, card('Réglage', el('p',{textContent:'Clique sur une ou plusieurs touches du clavier.'})));
   form ||= {rt: first[0] !== 0, sep: first[0] === 13, act: first[1], press: first[3], release: first[4]};
@@ -134,11 +135,14 @@ function actuation(show) {
     const out = el('b'), input = el('input', {type:'range', min, max, value:Math.min(form[k], max), ariaLabel:title});
     const text = () => out.textContent = (input.value*.02).toFixed(2)+' mm';
     input.oninput = text; input.onchange = () => { form[k] = +input.value; apply(); }; text();
-    return card(title, input, out);
+    return {title, input, out, box: el('div', {}, el('span', {textContent: title}), input, out)};
   };
   const rt = el('button', {className:'switch', role:'switch', ariaChecked:String(form.rt), onclick: () => { form.rt = !form.rt; apply(); panel(); }}, el('span',{textContent:'Rapid trigger'}), el('i'));
   const toggle = el('button', {className:'switch', role:'switch', ariaChecked:String(form.sep), onclick: () => { form.sep = !form.sep; form.release = form.press; apply(); panel(); }}, el('span',{textContent:'Séparer appui et relâchement'}), el('i'));
-  show(select, slider('Actuation', 'act', 5, 170), card('Rapid trigger', rt), ...(form.rt ? [card('Appui / relâchement', toggle), ...(form.sep ? [slider('Sensibilité appui', 'press', 1, 85), slider('Sensibilité relâchement', 'release', 1, 85)] : [slider('Sensibilité (appui et relâchement)', 'press', 1, 85)])] : []),
+  const act = slider('Actuation', 'act', 5, 170);
+  // Tout le rapid trigger tient dans une seule carte : interrupteur, sensibilité, puis séparation.
+  const sens = !form.rt ? [] : [...(form.sep ? [slider('Sensibilité appui', 'press', 1, 85), slider('Sensibilité relâchement', 'release', 1, 85)] : [slider('Sensibilité (appui et relâchement)', 'press', 1, 85)]).map(x => x.box), toggle];
+  show(select, card(act.title, act.input, act.out), card('Rapid trigger', rt, ...sens),
     ...(undo ? [card('Historique', btn('Annuler le dernier changement', false, () => write(undo, true)))] : []));
 }
 function apply() {

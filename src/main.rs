@@ -220,6 +220,9 @@ fn gaming_list() -> R {
         if !inputs.contains(&(d.vendor_id(), d.product_id())) || AUDIO.iter().any(|w| low.contains(w)) {
             continue;
         }
+        if d.vendor_id() == 0x3554 && d.product_id() == 0xf523 {
+            continue; // récepteur de la Terra Pro : déjà sur la carte souris
+        }
         let w60 = d.vendor_id() == protocol::VID && d.product_id() == protocol::PID;
         let via = d.usage_page() == 0xff60 && d.usage() == 0x61; // claviers VIA/Vial
         if w60 || !(via || GAMING.contains(&d.vendor_id())) {
@@ -297,6 +300,18 @@ fn report_open() -> Result<(), String> {
         .spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// Supprime une sauvegarde, ou toutes si aucun chemin n'est donné.
+#[tauri::command(async)]
+fn backup_delete(path: Option<String>) -> Result<(), String> {
+    let _g = lock();
+    for p in backup::list() {
+        if path.as_ref().map_or(true, |x| *x == p) {
+            std::fs::remove_file(&p).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
+
 /// Barre de titre Windows claire ou sombre, selon la palette.
 #[tauri::command]
 fn bar_theme(window: tauri::WebviewWindow, dark: bool) {
@@ -332,7 +347,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, backup_list, backup_restore, bar_theme, report_open, profile_export, profile_import, gaming_list, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
+            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, backup_list, backup_restore, bar_theme, report_open, backup_delete, profile_export, profile_import, gaming_list, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement");
