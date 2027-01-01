@@ -1,7 +1,7 @@
 const call = window.__TAURI__.core.invoke, $ = id => document.getElementById(id);
-const PAL = {Graphite:'17181C E8E9EE',Obsidian:'111318 8B7CFF',Cyberpunk:'10121B 00E5FF',Solar:'17130F FF9D00',Voltage:'151512 E9F542',Crimson:'171114 FF4268',Emerald:'101915 27D69B',Sapphire:'101522 438BFF',Amethyst:'19121D C477FF',Arctic:'101A20 76E4E8',Sakura:'1B1319 FF91C8',Copper:'1B1512 D98B55',Glacier:'EAF0F5 397DCE',Ivory:'F4F0E7 B78A42',Lavender:'F0ECF8 9171D5','Acid Lime':'141711 B7F34A'};
-const THEMES = {wootility:'Wootility',wraith:'Wraith Original',evidence:'Evidence Based',studio:'Studio Premium',glass:'Floating Glass'};
-const PAGES = ['Keymap','Actuation','Dead band','Polling','SOCD','Éclairage','Autre','Sauvegarde','Apparence'];
+const PAL = {Graphite:'17181C E8E9EE',Obsidian:'111318 8B7CFF',Cyberpunk:'10121B 00E5FF',Solar:'17130F FF9D00',Voltage:'151512 E9F542',Crimson:'171114 FF4268',Emerald:'101915 27D69B',Sapphire:'101522 438BFF',Amethyst:'19121D C477FF',Arctic:'101A20 76E4E8',Sakura:'1B1319 FF91C8',Copper:'1B1512 D98B55',Glacier:'EAF0F5 397DCE',Ivory:'F4F0E7 B78A42',Lavender:'F0ECF8 9171D5','Acid Lime':'141711 B7F34A',Calme:'1B1D20 E9EBEE',Relief:'15171A 7DB4FF',Atelier:'191A1C F2B45A'};
+const THEMES = {wootility:'Wootility',wraith:'Wraith Original',evidence:'Evidence Based',studio:'Studio Premium',glass:'Floating Glass',calme:'Calme',relief:'Relief',atelier:'Atelier'};
+const PAGES = ['Keymap','Actuation','Dead band','Polling','SOCD','Éclairage','Autre'];
 let sel = new Set(), undo = null, form = null, writing = false, wanted = null;
 let rows = [], profile = 0, page = 'Actuation', cache = {};
 const pref = (k, d) => localStorage.getItem(k) || d;
@@ -11,7 +11,9 @@ const btn = (text, on, onclick) => el('button', {textContent: text, className: o
 const lum = h => [0,2,4].map(i => parseInt(h.substr(i,2),16)/255).map(v => v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((s,v,i) => s+v*[.2126,.7152,.0722][i], 0);
 function look() {
   const [bg, ac] = PAL[pref('pal','Obsidian')].split(' '), st = document.documentElement.style;
-  st.setProperty('--bg','#'+bg); st.setProperty('--ac','#'+ac);
+  // La couleur d'accent teinte aussi les fonds, pour que chaque palette se voie nettement.
+  const mix = p => '#'+[0,2,4].map(i => Math.round(parseInt(bg.substr(i,2),16)*(1-p) + parseInt(ac.substr(i,2),16)*p).toString(16).padStart(2,'0')).join('');
+  st.setProperty('--bg',mix(.13)); st.setProperty('--t1',mix(.2)); st.setProperty('--t2',mix(.32)); st.setProperty('--ac','#'+ac);
   st.setProperty('--fg', lum(bg) > .4 ? '#17181c' : '#f2f3f7');
   st.setProperty('--on', lum(ac) > .18 ? '#000' : '#fff');
   document.body.dataset.theme = pref('theme','wootility');
@@ -68,12 +70,7 @@ async function panel() {
   keyboard();
   if (page === 'Actuation') actuation(show);
   else if (EXTRA[page]) await run('Lecture…', () => EXTRA[page](show));
-  else if (page === 'Sauvegarde') show(card('Sauvegarde du profil', el('p',{textContent:'Enregistre le profil actif sur ce PC.'}), btn('Sauvegarder ce profil', false, () => run('Sauvegarde…', () => call('backup_now')))));
-  else if (page === 'Apparence') {
-    const pick = (title, map, key, def) => card(title, ...Object.entries(map).map(([v,n]) => { const b = btn(n, pref(key,def)===v, () => { localStorage.setItem(key,v); look(); keyboard(); panel(); });
-      if (key === 'pal') { const [bg,ac] = PAL[v].split(' '), dot = el('i',{className:'dot'}); dot.style.background = `linear-gradient(135deg,#${bg} 50%,#${ac} 50%)`; b.prepend(dot); } return b; }));
-    show(pick('Thème',THEMES,'theme','wootility'), pick('Disposition',{'0':'QWERTY','1':'AZERTY'},'az','0'), pick('Palette',Object.fromEntries(Object.keys(PAL).map(n=>[n,n])),'pal','Obsidian'));
-  } else await run('Lecture…', async () => {
+  else await run('Lecture…', async () => {
     if (page === 'Autre') {
       const s = await call('other_get');
       const toggle = (n, i) => { const b = el('button', {className:'switch', role:'switch', ariaChecked:String(s.flags[i]), onclick: () => {

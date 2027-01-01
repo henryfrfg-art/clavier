@@ -1,0 +1,28 @@
+/* Palettes bien visibles, roue crantée et trois nouveaux thèmes. */
+body[data-theme]{--s:var(--t1);--s2:var(--t2)}
+body[data-theme] header{border-bottom:2px solid var(--ac)}
+body[data-theme] .key{border:1px solid color-mix(in srgb,var(--ac),transparent 60%)}
+body[data-theme=wraith] #kbd{background:color-mix(in srgb,#050505,var(--ac) 16%)}
+#home,#home #hm{background:var(--bg);color:var(--fg)}
+#home button,#ht{background:var(--t1);color:var(--fg);border-color:var(--t2)}
+#home .hc:hover{border-color:var(--ac)}
+#home #hu{right:70px}#hn{right:18px}
+#gear{position:fixed;right:14px;bottom:10px;z-index:9;width:42px;height:42px;padding:0;border-radius:50%;font-size:22px;background:var(--t2);color:var(--fg);border:1px solid var(--ac)}
+#set{position:fixed;inset:0;z-index:10;background:#0009;display:grid;place-items:center;font:14px "Segoe UI",sans-serif}
+#set[hidden]{display:none}
+#set>div{width:min(620px,92vw);max-height:90vh;overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:16px;padding:20px}
+#set header{display:flex;justify-content:space-between;align-items:center}#set h2{margin:0;font-size:20px}#set h3{font-size:13px;margin:16px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}#set button{background:var(--t1)}#set button.on{background:var(--ac);color:var(--on)}
+.noanim *,.noanim *::before,.noanim *::after{animation:none!important;transition:none!important}.noanim #splash{display:none}
+:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]){grid:"h h" 56px "n m" minmax(0,1fr)/180px minmax(0,1fr)}
+:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) #profiles{position:absolute;top:9px;right:18px;flex-direction:row}
+:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) #status{margin:0 0 0 16px}:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) h2#title{display:none}
+:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) nav{background:none;overflow:visible}:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) main{padding:16px 24px;gap:14px;align-items:center;min-height:0}
+:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) #kbd{margin:0;max-width:900px}
+:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) #panel{width:100%;background:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:stretch}
+:is(body[data-theme=calme],body[data-theme=relief],body[data-theme=atelier]) .card{background:var(--t1);border:1px solid var(--t2);border-radius:var(--r);padding:16px}
+:is(body[data-theme=calme],body[data-theme=relief]){grid:"h" 56px "n" auto "m" minmax(0,1fr)/minmax(0,1fr)}
+:is(body[data-theme=calme],body[data-theme=relief]) nav{padding:12px 0 0}:is(body[data-theme=calme],body[data-theme=relief]) #menu{flex-direction:row;justify-content:center;flex-wrap:wrap}
+body[data-theme=calme]{--r:8px}
+body[data-theme=relief]{--r:14px}body[data-theme=relief] .key{box-shadow:0 4px 0 #0008;border:0;background:var(--t2)}body[data-theme=relief] .key.sel{background:var(--ac);color:var(--on)}
+body[data-theme=atelier]{--r:4px}body[data-theme=atelier] nav{border-right:1px solid var(--t2);padding:14px 10px}body[data-theme=atelier] #menu button{justify-content:flex-start}

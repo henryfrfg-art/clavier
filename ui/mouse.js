@@ -12,7 +12,9 @@ function idle(message) {
   box.replaceChildren(el('h2', 'Souris'), el('p', message || 'Connecte ta souris pour voir ses réglages.'), button('Chercher ma souris', () => connect(true)));
 }
 async function connect(ask) {
-  if (busy) return; busy = true;
+  if (busy) return;
+  if (ask) localStorage.removeItem('souris-off'); else if (localStorage.getItem('souris-off')) return;
+  busy = true;
   try {
     if (!navigator.hid) throw new Error('WebHID indisponible dans cette fenêtre.');
     await load();
@@ -82,7 +84,14 @@ function show(s, message) {
     if (client.setLiftOffDistance && s.supportedLiftOffDistances?.length) panel.append(row(el('span', 'Distance de décrochage', {className: 'grow'}), ...s.supportedLiftOffDistances.map(v => button(FR[v] || v, () => act(() => client.setLiftOffDistance(v)), v === s.liftOffDistance))));
     if (!panel.children.length) panel.append(el('p', 'Aucun réglage de capteur pour cette souris.'));
   }
-  box.replaceChildren(head, profiles, art, row(...tabs.map(t => button(t, () => { tab = t; again(); }, tab === t))), panel, el('p', message || '', {className: 'msg'}));
+  box.replaceChildren(head, profiles, art, row(...tabs.map(t => button(t, () => { tab = t; again(); }, tab === t))), panel, el('p', message || '', {className: 'msg'}), row(button('Déconnecter la souris', disconnect)));
+}
+async function disconnect() {
+  if (busy) return;
+  const c = client; client = null;
+  localStorage.setItem('souris-off', '1'); localStorage.removeItem('souris');
+  lost('Souris déconnectée. Clique sur « Chercher ma souris » pour en connecter une.');
+  try { await c?.close?.(); await c?.device?.close(); } catch {}
 }
 // Connectée dès le lancement, et gardée tant que l'appli est ouverte.
 let last = null, open = false;
