@@ -38,6 +38,12 @@ async function showKeyboard(dev) {
     session = await OpenKeyboard.driverFor(dev).open(dev, () => navigator.hid.getDevices());
     const id = await session.readIdentity(); body.textContent = '';
     add('p', id.vendorName + ' · firmware ' + id.firmwareVersion + ' · lecture seule' + (id.hardwareVerified ? '' : ' · modèle non vérifié'));
+    // Ce qui est lisible sur ce clavier ; le reste est barré d'une croix.
+    const feats = add('ul', ''); feats.className = 'feats';
+    for (const [name, ok] of [['Touches', session.keymap], ['Actionnement', session.profiles], ['Rapid trigger', session.profiles], ['Changer les touches'], ['Éclairage'], ['Dead band'], ['SOCD']]) {
+      const li = document.createElement('li'); li.textContent = (ok ? '✓ ' : '✕ ') + name + (ok ? ' (lecture)' : '');
+      li.className = ok ? '' : 'no'; if (!ok) li.title = 'Non disponible dans Clavier pour ce clavier'; feats.append(li);
+    }
     if (session.profiles) {
       const active = await session.profiles.readActiveSlot();
       for (const s of await session.profiles.listProfiles()) {
