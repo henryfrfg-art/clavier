@@ -94,7 +94,8 @@ async function panel() {
       const s = await call('other_get');
       const toggle = (n, i) => { const b = el('button', {className:'switch', role:'switch', ariaChecked:String(s.flags[i]), onclick: () => {
         const f = [...s.flags]; f[i] = !f[i]; run('Écriture…', () => call('other_set',{profile: s.profile, f})).then(panel); }}, el('span',{textContent:n}), el('i')); return b; };
-      show(card('Verrouillages (communs aux 4 profils)', ...['Bloquer Windows','Bloquer Shift+Tab','Bloquer Alt+Tab','Bloquer Alt+F4'].map(toggle)), card('Saisie', toggle('Mode 6 Key', 4)), card('Réinitialisation', reset('Réinitialiser (tout débloqué, N Key)', () => run('Écriture…', () => call('other_set',{profile: s.profile, f:[false,false,false,false,false]})).then(panel))));
+      show(card('Verrouillages (communs aux 4 profils)', ...['Bloquer Windows','Bloquer Shift+Tab','Bloquer Alt+Tab','Bloquer Alt+F4'].map(toggle)), card('Saisie', ...[['N-Key', false], ['6-Key', true]].map(([n, v]) => btn(n, !!s.flags[4] === v, () => {
+        const f = [...s.flags]; f[4] = v; run('Écriture…', () => call('other_set',{profile: s.profile, f})).then(panel); }))), card('Réinitialisation', reset('Réinitialiser (tout débloqué, N Key)', () => run('Écriture…', () => call('other_set',{profile: s.profile, f:[false,false,false,false,false]})).then(panel))));
     } else {
       const s = await call('light_get');
       const send = async () => {
