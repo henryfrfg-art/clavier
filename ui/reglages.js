@@ -17,6 +17,38 @@ async function restore(p) {
   try { note = await call('backup_restore', {path: p}); await refresh(); panel(); } catch (e) { note = 'Erreur : ' + e; }
   draw();
 }
+// Signalement : rien n'est envoyé tout seul, la personne voit le texte avant de le partager.
+const pick = (label, list) => el('select', {ariaLabel: label}, ...list.map(v => el('option', {value: v, textContent: v})));
+const kind = pick('Appareil concerné', ['Souris', 'Clavier', 'Application']);
+const issue = pick('Problème', ['Ne se connecte pas', 'N’est pas reconnu', 'Un réglage ne s’applique pas', 'Valeurs ou limites fausses', 'Appareil affiché à tort (casque, etc.)', 'Affichage ou thème', 'Lenteur ou plantage', 'Autre']);
+const model = el('input', {placeholder: 'Marque et modèle', ariaLabel: 'Marque et modèle'});
+const text = el('textarea', {placeholder: 'Qu’as-tu fait ? Qu’attendais-tu ? Que s’est-il passé ?', ariaLabel: 'Description', rows: 3});
+const out = el('textarea', {readOnly: true, rows: 7, ariaLabel: 'Rapport'});
+let info = '';
+const fill = () => out.value = `Appareil : ${kind.value}\nModèle : ${model.value || 'non précisé'}\nProblème : ${issue.value}\nDescription : ${text.value}\n\n${info}`;
+[kind, issue, model, text].forEach(e => e.oninput = fill);
+async function detect() {
+  let version = '?', found = {}, d = {};
+  try { version = await call('app_version'); found = await call('gaming_list'); d = await call('devices'); } catch {}
+  info = `Version : ${version}\nWraith W60 : ${d.keyboard ? 'détecté' : 'non détecté'}\nSouris : ${localStorage.getItem('souris') || 'aucune connectée'}\nAutres appareils : ${Object.entries(found).map(([i, n]) => n + ' [' + i + ']').join(', ') || 'aucun'}`;
+  fill();
+}
+const copy = btn('Copier le rapport', false, async () => {
+  try { await navigator.clipboard.writeText(out.value); copy.textContent = 'Rapport copié'; } catch { out.select(); copy.textContent = 'Appuie sur Ctrl+C'; }
+});
+const report = el('div', {className: 'report'}, el('div', {className: 'opts'}, kind, issue, model), text, out,
+  el('div', {className: 'opts'}, copy, btn('Ouvrir la page GitHub', false, () => call('report_open'))),
+  el('p', {textContent: 'Envoie le rapport copié par message, ou colle-le sur GitHub (compte nécessaire, visible par tous).'}));
+// Partage : un fichier de profil, uniquement entre deux Wraith W60.
+let shared = null, shareNote = '';
+const file = el('input', {type: 'file', accept: '.txt', hidden: true});
+file.onchange = async () => { const f = file.files[0]; if (f) { shared = {name: f.name, text: await f.text()}; shareNote = ''; draw(); } file.value = ''; };
+const share = async (cmd, args) => {
+  shareNote = 'En cours… ne débranche pas le clavier.'; draw();
+  try { const r = await call(cmd, args); shareNote = cmd === 'profile_export' ? 'Fichier créé : ' + r : r; if (cmd === 'profile_import') { shared = null; await refresh(); panel(); load(); } }
+  catch (e) { shareNote = 'Erreur : ' + e; }
+  draw();
+};
 function draw() {
   const group = (title, map, key, def) => [el('h3', {textContent: title}), el('div', {className: 'opts'}, ...Object.entries(map).map(([v, n]) => {
     const b = btn(n, pref(key, def) === v, () => {
@@ -41,6 +73,12 @@ function draw() {
     ...group('Palette', Object.fromEntries(Object.keys(PAL).map(n => [n, n])), 'pal', 'Obsidian'),
     ...group('Animations', {'1': 'Activées', '0': 'Désactivées'}, 'anim', '1'),
     ...group('Au démarrage, ouvrir', {home: 'Accueil', kb: 'Clavier', mouse: 'Souris'}, 'start', 'home'),
+    el('h3', {textContent: 'Signaler un problème'}), report,
+    el('h3', {textContent: 'Partager un profil (Wraith W60 uniquement)'}),
+    el('p', {textContent: 'Fonctionne seulement entre deux claviers du même modèle. Seuls l’actionnement et le rapid trigger sont importés.'}),
+    el('div', {className: 'opts'}, btn('Exporter le profil actif', false, () => share('profile_export')), btn('Choisir un fichier à importer', false, () => file.click()),
+      ...(shared ? [btn('Appliquer ' + shared.name + ' sur le profil actif', true, () => share('profile_import', {text: shared.text}))] : [])),
+    file, el('p', {textContent: shareNote}),
     el('h3', {textContent: 'Sauvegarde'}),
     el('div', {className: 'opts'}, btn('Sauvegarder le profil actif du clavier', false, async () => {
       note = 'Sauvegarde…'; draw();
@@ -52,7 +90,7 @@ function draw() {
     el('p', {textContent: 'Restauration possible sur les profils 2 à 4 : choisis d’abord le profil de la sauvegarde.'}));
   box.scrollTop = top;
 }
-gear.onclick = () => { note = ''; armed = ''; draw(); veil.hidden = false; load(); };
+gear.onclick = () => { note = ''; armed = ''; copy.textContent = 'Copier le rapport'; draw(); veil.hidden = false; load(); detect(); };
 veil.onclick = e => { if (e.target === veil) veil.hidden = true; };
 addEventListener('keydown', e => { if (e.key === 'Escape') veil.hidden = true; });
 const start = pref('start', 'home');

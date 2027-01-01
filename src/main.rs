@@ -209,7 +209,17 @@ const GAMING: [u16; 59] = [0x0000, 0x0001, 0x0002, 0x0100, 0x046d, 0x093a, 0x09d
 fn gaming_list() -> R {
     let api = hidapi::HidApi::new().map_err(|e| e.to_string())?;
     let mut out = std::collections::BTreeMap::new();
+    // Seuls les appareils qui se présentent comme clavier ou souris : un casque n'est ni l'un ni l'autre.
+    let via_if = |d: &hidapi::DeviceInfo| d.usage_page() == 0xff60 && d.usage() == 0x61;
+    let inputs: std::collections::HashSet<(u16, u16)> = api.device_list()
+        .filter(|d| (d.usage_page() == 1 && (d.usage() == 2 || d.usage() == 6)) || via_if(d))
+        .map(|d| (d.vendor_id(), d.product_id())).collect();
+    const AUDIO: [&str; 10] = ["headset", "headphone", "earbud", "speaker", "arctis", "kraken", "blackshark", "barracuda", "virtuoso", "microphone"];
     for d in api.device_list() {
+        let low = d.product_string().unwrap_or("").to_lowercase();
+        if !inputs.contains(&(d.vendor_id(), d.product_id())) || AUDIO.iter().any(|w| low.contains(w)) {
+            continue;
+        }
         let w60 = d.vendor_id() == protocol::VID && d.product_id() == protocol::PID;
         let via = d.usage_page() == 0xff60 && d.usage() == 0x61; // claviers VIA/Vial
         if w60 || !(via || GAMING.contains(&d.vendor_id())) {
@@ -261,6 +271,32 @@ fn backup_restore(path: String) -> Result<String, String> {
     backup::restore(&path)
 }
 
+/// Copie le profil actif dans Téléchargements pour le partager.
+#[tauri::command(async)]
+fn profile_export() -> Result<String, String> {
+    let _g = lock();
+    let path = backup::export()?;
+    let home = std::env::var("USERPROFILE").map_err(|e| e.to_string())?;
+    let name = path.rsplit('/').next().unwrap_or("profil.txt");
+    let dest = format!("{home}\\Downloads\\Clavier-W60-{name}");
+    std::fs::copy(&path, &dest).map_err(|e| e.to_string())?;
+    Ok(dest)
+}
+
+#[tauri::command(async)]
+fn profile_import(text: String) -> Result<String, String> {
+    let _g = lock();
+    backup::import(&text)
+}
+
+/// Ouvre la page des signalements dans le navigateur (adresse fixe).
+#[tauri::command]
+fn report_open() -> Result<(), String> {
+    std::process::Command::new("explorer")
+        .arg("https://github.com/henryfrfg-art/clavier/issues/new")
+        .spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 /// Barre de titre Windows claire ou sombre, selon la palette.
 #[tauri::command]
 fn bar_theme(window: tauri::WebviewWindow, dark: bool) {
@@ -296,7 +332,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, backup_list, backup_restore, bar_theme, gaming_list, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
+            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, backup_list, backup_restore, bar_theme, report_open, profile_export, profile_import, gaming_list, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement");

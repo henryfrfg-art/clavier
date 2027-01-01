@@ -200,6 +200,39 @@ pub fn export() -> Result<String, String> {
     Ok(path)
 }
 
+/// Profil reçu d'un ami : seuls l'actionnement et le rapid trigger sont appliqués,
+/// car ce sont les valeurs dont les limites sont contrôlées avant écriture.
+pub fn import(text: &str) -> Result<String, String> {
+    if text.len() > 64_000 {
+        return Err("fichier trop gros pour être un profil".into());
+    }
+    fs::create_dir_all(DIR).map_err(|e| format!("création dossier: {e}"))?;
+    let tmp = format!("{DIR}/import.tmp");
+    fs::write(&tmp, text).map_err(|e| format!("écriture fichier: {e}"))?;
+    let b = load(&tmp)?;
+    let cur = protocol::read_all()?;
+    if cur.profile == 1 {
+        return Err("choisis d'abord le profil 2, 3 ou 4".into());
+    }
+    if !cur.missing.is_empty() {
+        return Err("lecture du clavier incomplète : import annulé".into());
+    }
+    let changes: Vec<protocol::Change> = b
+        .keys
+        .iter()
+        .filter_map(|(k, new)| {
+            let old = cur.keys.iter().find(|x| x.0 == *k)?.1;
+            if old != *new { Some((*k, old, *new)) } else { None }
+        })
+        .collect();
+    if changes.is_empty() {
+        return Ok("Le profil est déjà identique, rien écrit.".into());
+    }
+    export()?; // copie de l'ancien réglage, pour pouvoir revenir en arrière
+    protocol::set_keys(cur.profile, &changes)?;
+    Ok(format!("{} touche(s) importée(s) sur le profil {}.", changes.len(), cur.profile))
+}
+
 /// Liste des sauvegardes, la plus récente en premier.
 pub fn list() -> Vec<String> {
     let mut v: Vec<(SystemTime, String)> = Vec::new();

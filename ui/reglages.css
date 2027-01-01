@@ -28,3 +28,11 @@ body[data-theme=relief]{--r:14px}body[data-theme=relief] .key{box-shadow:0 4px 0
 body[data-theme=atelier]{--r:4px}body[data-theme=atelier] nav{border-right:1px solid var(--t2);padding:14px 10px}body[data-theme=atelier] #menu button{justify-content:flex-start}
 #set input{width:132px;font:inherit;color:var(--fg);background:var(--t1);border:1px solid var(--t2);border-radius:8px;padding:8px 10px}
 #hk .feats{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}#hk .feats li{border:1px solid var(--ac);border-radius:8px;padding:6px 10px}#hk .feats li.no{opacity:.5;border-color:var(--t2);text-decoration:line-through}
+.report{display:flex;flex-direction:column;gap:8px}#set select,#set textarea{font:inherit;color:var(--fg);background:var(--t1);border:1px solid var(--t2);border-radius:8px;padding:8px}#set textarea{resize:vertical}
+#help{position:fixed;left:14px;bottom:10px;z-index:9;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;background:var(--t2);color:var(--fg);border:1px solid var(--ac)}
+#home #hv{left:70px}
+#guide{position:fixed;inset:0;z-index:11;background:#000b;display:grid;place-items:center;font:15px "Segoe UI",sans-serif}#guide[hidden]{display:none}
+#guide>div{width:min(460px,90vw);background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:16px;padding:24px;text-align:center}
+#guide .opts{justify-content:center;margin-top:12px}#guide button{background:var(--t1);color:var(--fg)}#guide button.on{background:var(--ac);color:var(--on)}
+.demo{display:flex;justify-content:center;gap:10px;height:76px;align-items:center}.demo span{min-width:46px;padding:12px;border-radius:10px;background:var(--t2);box-shadow:0 5px 0 #0008;animation:press 1.6s infinite}
+@keyframes press{0%,60%,100%{transform:none}30%{transform:translateY(5px);box-shadow:0 0 0 #0008;background:var(--ac);color:var(--on)}}
