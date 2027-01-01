@@ -247,6 +247,26 @@ fn backup_now() -> Result<String, String> {
     backup::export()
 }
 
+#[tauri::command(async)]
+fn backup_list() -> Vec<String> {
+    backup::list()
+}
+
+#[tauri::command(async)]
+fn backup_restore(path: String) -> Result<String, String> {
+    let _g = lock();
+    if !backup::list().contains(&path) {
+        return Err("Sauvegarde introuvable".into());
+    }
+    backup::restore(&path)
+}
+
+/// Barre de titre Windows claire ou sombre, selon la palette.
+#[tauri::command]
+fn bar_theme(window: tauri::WebviewWindow, dark: bool) {
+    let _ = window.set_theme(Some(if dark { tauri::Theme::Dark } else { tauri::Theme::Light }));
+}
+
 use tauri_plugin_updater::UpdaterExt;
 
 #[tauri::command]
@@ -276,7 +296,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, gaming_list, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
+            layout, read_keys, switch_profile, light_get, light_set, actuation_set, remap_get, remap_set, band_get, band_set, poll_get, poll_set, socd_get, socd_set, other_get, other_set, backup_now, backup_list, backup_restore, bar_theme, gaming_list, app_version, update_check, update_install, devices, hid::hid_list, hid::hid_open, hid::hid_close, hid::hid_write, hid::hid_feature_send, hid::hid_feature_get, hid::hid_read
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement");

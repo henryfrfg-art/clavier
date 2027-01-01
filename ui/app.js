@@ -5,7 +5,7 @@ const READS = ['light_get','remap_get','band_get','poll_get','socd_get','other_g
 const call = (cmd, args) => {
   const invoke = window.__TAURI__.core.invoke;
   if (!READS.includes(cmd)) {
-    if (!/_set$|^switch_profile$|^read_keys$/.test(cmd)) return invoke(cmd, args);
+    if (!/_set$|^switch_profile$|^read_keys$|^backup_restore$/.test(cmd)) return invoke(cmd, args);
     memo.clear(); return invoke(cmd, args).finally(() => memo.clear());
   }
   if (!memo.has(cmd)) { const p = invoke(cmd, args); memo.set(cmd, p); p.catch(() => memo.get(cmd) === p && memo.delete(cmd)); }
@@ -32,6 +32,7 @@ function look() {
   // La couleur d'accent teinte aussi les fonds, pour que chaque palette se voie nettement.
   const mix = p => '#'+[0,2,4].map(i => Math.round(parseInt(bg.substr(i,2),16)*(1-p) + parseInt(ac.substr(i,2),16)*p).toString(16).padStart(2,'0')).join('');
   st.setProperty('--bg',mix(.13)); st.setProperty('--t1',mix(.2)); st.setProperty('--t2',mix(.32)); st.setProperty('--ac','#'+ac);
+  window.__TAURI__.core.invoke('bar_theme', {dark: [0,2,4].reduce((t,i) => t + parseInt(bg.substr(i,2),16), 0) < 384}).catch(() => {});
   st.setProperty('--fg', lum(bg) > .4 ? '#17181c' : '#f2f3f7');
   st.setProperty('--on', lum(ac) > .18 ? '#000' : '#fff');
   document.body.dataset.theme = pref('theme','wootility');
