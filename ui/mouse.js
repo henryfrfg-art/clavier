@@ -38,10 +38,22 @@ let tab = 'DPI', picked = null;
 const FR = {Low: 'Basse', Medium: 'Moyenne', High: 'Haute'};
 const POS = [[262,45],[330,45],[296,82],[222,104],[222,144]];
 const MOUSE = '<path d="M296 8C345 8 363 35 362 75C360 105 353 122 361 155C368 195 338 214 296 214C254 214 224 195 231 155C239 122 232 105 230 75C229 35 247 8 296 8Z" fill="#f1f1ee"/><path d="M296 10V92M233 92Q296 108 359 92" stroke="#b9b9b4" fill="none" stroke-width="1.5"/><rect x="289" y="34" width="14" height="34" rx="7" fill="#777a82"/>';
+// Alerte batterie : une fois sous 20 %, réarmée après une recharge. Seulement tant que l'appli est ouverte.
+let warned = false;
+function batteryAlert(s) {
+  const b = s.batteryPercent;
+  if (b == null) return;
+  if (b > 25) { warned = false; document.querySelector('#batt')?.remove(); return; }
+  if (b > 20 || warned) return;
+  warned = true;
+  const a = el('div', {id: 'batt', role: 'alert'}, el('span', {textContent: s.name + ' : batterie faible (' + b + ' %). Pense à la recharger.'}), button('OK', () => a.remove()));
+  document.documentElement.append(a);
+}
 function show(s, message) {
   label.previousElementSibling.textContent = s.name;
   label.textContent = 'Souris · connectée' + (s.batteryPercent == null ? '' : ' · ' + s.batteryPercent + ' %');
   localStorage.setItem('souris', label.textContent); localStorage.setItem('souris-nom', s.name);
+  batteryAlert(s);
   if (client?.device) localStorage.setItem('souris-id', [client.device.vendorId, client.device.productId].map(v => v.toString(16).padStart(4, '0')).join(':'));
   const act = async fn => {
     if (busy || !client) return; busy = true; box.classList.add('wait');

@@ -37,3 +37,6 @@ body[data-theme=atelier]{--r:4px}body[data-theme=atelier] nav{border-right:1px s
 .demo{display:flex;justify-content:center;gap:10px;height:76px;align-items:center}.demo span{min-width:46px;padding:12px;border-radius:10px;background:var(--t2);box-shadow:0 5px 0 #0008;animation:press 1.6s infinite}
 @keyframes press{0%,60%,100%{transform:none}30%{transform:translateY(5px);box-shadow:0 0 0 #0008;background:var(--ac);color:var(--on)}}
 .opts.save{margin-bottom:6px}
+#set input[type=search]{width:100%;box-sizing:border-box;margin:10px 0 6px}
+.hint{margin:0 0 6px;font-size:12px;line-height:1.35;opacity:.75}
+#batt{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:12px;align-items:center;background:var(--bg);color:var(--fg);border:2px solid #f5a524;border-radius:12px;padding:10px 14px;font:14px "Segoe UI",sans-serif}

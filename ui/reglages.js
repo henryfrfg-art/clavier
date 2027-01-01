@@ -62,6 +62,31 @@ async function remove(path) {
   try { await call('backup_delete', {path}); note = 'Supprimé.'; } catch (e) { note = 'Erreur : ' + e; }
   load();
 }
+// Recherche : mène à la page du clavier, à la souris ou à la section de cette fenêtre.
+const INDEX = [
+  ['Actuation, rapid trigger', 'actionnement sensibilité zqsd', 'Actuation'], ['Éclairage', 'lumière couleur rgb effet luminosité', 'Éclairage'],
+  ['Keymap', 'changer touches remap', 'Keymap'], ['Dead band', 'zone morte', 'Dead band'], ['Polling', 'hz fréquence', 'Polling'], ['SOCD', 'touches opposées', 'SOCD'],
+  ['Verrouillages', 'windows alt tab f4 6 key', 'Autre'], ['Souris', 'dpi batterie déconnecter', 'mouse'],
+  ['Thème, palette, disposition', 'apparence couleur azerty qwerty', '#Thème'], ['Animations et démarrage', 'lancement accueil', '#Animations'],
+  ['Noms des profils', 'renommer', '#Noms'], ['Sauvegardes', 'restaurer supprimer', '#Sauvegarde'], ['Partager un profil', 'exporter importer ami', '#Partager'], ['Signaler un problème', 'bug', '#Signaler']
+];
+const flat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const search = el('input', {type: 'search', placeholder: 'Rechercher un réglage', ariaLabel: 'Rechercher un réglage'});
+const results = el('div', {className: 'opts'});
+function jump(to) {
+  search.value = ''; results.replaceChildren();
+  if (to[0] === '#') return [...box.querySelectorAll('h3')].find(h => h.textContent.startsWith(to.slice(1)))?.scrollIntoView();
+  veil.hidden = true;
+  const home = document.querySelector('#home'), back = !home.classList.contains('gone');
+  if (to === 'mouse') { if (!back) dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); return home.querySelector('.hc[data-o="mouse"]').click(); }
+  document.querySelector('#hm').classList.remove('on');
+  if (back) home.querySelector('.hc[data-o="kb"]').click();
+  page = to; nav(); panel();
+}
+search.oninput = () => {
+  const q = flat(search.value.trim());
+  results.replaceChildren(...(q ? INDEX.filter(([n, k]) => flat(n + ' ' + k).includes(q)).map(([n,, to]) => btn(n, false, () => jump(to))) : []));
+};
 function draw() {
   const group = (title, map, key, def) => [el('h3', {textContent: title}), el('div', {className: 'opts'}, ...Object.entries(map).map(([v, n]) => {
     const b = btn(n, pref(key, def) === v, () => {
@@ -75,6 +100,7 @@ function draw() {
   const top = box.scrollTop;
   box.replaceChildren(
     el('header', {}, el('h2', {textContent: 'Réglages'}), btn('Fermer', false, () => veil.hidden = true)),
+    search, results,
     el('h3', {textContent: 'Noms des profils (gardés sur ce PC)'}),
     el('div', {className: 'opts'}, ...[1,2,3,4].map(p => {
       const i = el('input', {value: names()[p-1] || '', placeholder: 'Profil ' + p, maxLength: 16, ariaLabel: 'Nom du profil ' + p});
