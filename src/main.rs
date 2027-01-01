@@ -107,7 +107,10 @@ fn remap_get() -> R {
     let (p, blk) = remap::export()?;
     let map: serde_json::Map<String, Value> = all_keys()
         .map(|(id, l, c)| (id, json!(blk[remap::offset(l, c) + 1]))).collect();
-    Ok(json!({"profile": p, "map": map, "targets": keynames::all()}))
+    // Les 4 octets de chaque touche (type, code, 2 autres), pour diagnostiquer les fonctions inconnues.
+    let raw: serde_json::Map<String, Value> = all_keys()
+        .map(|(id, l, c)| { let o = remap::offset(l, c); (id, json!(blk[o..o + 4])) }).collect();
+    Ok(json!({"profile": p, "map": map, "raw": raw, "targets": keynames::all()}))
 }
 
 #[tauri::command(async)]
@@ -314,8 +317,23 @@ fn backup_delete(path: Option<String>) -> Result<(), String> {
 
 /// Barre de titre Windows claire ou sombre, selon la palette.
 #[tauri::command]
-fn bar_theme(window: tauri::WebviewWindow, dark: bool) {
+fn bar_theme(window: tauri::WebviewWindow, dark: bool, color: u32, text: u32) {
     let _ = window.set_theme(Some(if dark { tauri::Theme::Dark } else { tauri::Theme::Light }));
+    // Windows 11 : barre de titre et bordure de la couleur du fond. Sans effet sur Windows 10.
+    #[cfg(windows)]
+    if let Ok(h) = window.hwnd() {
+        let h = h.0 as isize;
+        // 35 = couleur de la barre, 34 = bordure, 36 = texte.
+        for (attr, value) in [(35u32, color), (34, color), (36, text)] {
+            unsafe { DwmSetWindowAttribute(h, attr, &value, 4) };
+        }
+    }
+}
+
+#[cfg(windows)]
+#[link(name = "dwmapi")]
+unsafe extern "system" {
+    fn DwmSetWindowAttribute(hwnd: isize, attr: u32, value: *const u32, size: u32) -> i32;
 }
 
 use tauri_plugin_updater::UpdaterExt;

@@ -7,12 +7,16 @@ const select = (label, targets, value, onchange) => {
 };
 const EXTRA = {
   async Keymap(show) {
-    const s = await call('remap_get'), name = c => s.targets.find(t => t[0] === c)?.[1] || '0x'+c.toString(16);
+    const s = await call('remap_get'), name = c => s.targets.find(t => t[0] === c)?.[1] || 'Inconnu (0x'+c.toString(16).toUpperCase()+')';
+    const bytes = i => (s.raw?.[i] || []).map(v => v.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+    const where = i => i === '5-12' ? 'Fn' : 'Ligne ' + i.split('-')[0] + ', colonne ' + i.split('-')[1];
+    const odd = Object.keys(s.map).filter(i => s.map[i] && !s.targets.some(t => t[0] === s.map[i]));
     tags = Object.fromEntries(Object.entries(s.map).filter(([,c]) => c).map(([i,c]) => [i, '→ '+name(c)])); keyboard();
     const set = (ids, code) => write2('remap_set', {profile: s.profile, ids, code});
     show(card('Touche choisie', el('p',{textContent: sel.size ? 'Choisis la nouvelle fonction.' : 'Clique sur une touche du clavier.'}),
         ...(sel.size ? [select('Nouvelle fonction', [[0,'Par défaut'], ...s.targets], s.map[[...sel][0]], c => set([...sel], c))] : [])),
-      card('Réinitialisation', reset('Réinitialiser la keymap', () => set(Object.keys(tags), 0))));
+      card('Réinitialisation', reset('Réinitialiser la keymap', () => set(Object.keys(tags).filter(i => i !== '5-12'), 0))), // Fn n'est jamais réécrite
+      card('Diagnostic (profil ' + s.profile + ')', el('p', {textContent: 'Fn : ' + bytes('5-12')}), ...odd.map(i => el('p', {textContent: where(i) + ' : fonction inconnue, octets ' + bytes(i)}))));
   },
   async 'Dead band'(show) {
     const s = await call('band_get'), mm = v => (v*.02).toFixed(2);
