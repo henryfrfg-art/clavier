@@ -32,10 +32,7 @@ body[data-theme=atelier]{--r:4px}body[data-theme=atelier] nav{border-right:1px s
 #help{position:fixed;left:14px;bottom:10px;z-index:9;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;background:var(--t2);color:var(--fg);border:1px solid var(--ac)}
 #home #hv{left:70px}
 #guide{position:fixed;inset:0;z-index:11;background:#000b;display:grid;place-items:center;font:15px "Segoe UI",sans-serif}#guide[hidden]{display:none}
-#guide>div{width:min(460px,90vw);background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:16px;padding:24px;text-align:center}
 #guide .opts{justify-content:center;margin-top:12px}#guide button{background:var(--t1);color:var(--fg)}#guide button.on{background:var(--ac);color:var(--on)}
-.demo{display:flex;justify-content:center;gap:10px;height:76px;align-items:center}.demo span{min-width:46px;padding:12px;border-radius:10px;background:var(--t2);box-shadow:0 5px 0 #0008;animation:press 1.6s infinite}
-@keyframes press{0%,60%,100%{transform:none}30%{transform:translateY(5px);box-shadow:0 0 0 #0008;background:var(--ac);color:var(--on)}}
 .opts.save{margin-bottom:6px}
 #set input[type=search]{width:100%;box-sizing:border-box;margin:10px 0 6px}
 .q{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin-left:8px;border:1px solid currentColor;border-radius:50%;font-size:11px;cursor:help;vertical-align:middle}
@@ -61,3 +58,23 @@ html[data-ckbd] body[data-theme] #kbd{zoom:var(--kz)}
 .editing #panel>*{outline:2px dashed var(--ac);outline-offset:-2px}.editing #panel>* *{pointer-events:none}
 .editing #panel>* h3,.editing #panel>* .wide{pointer-events:auto}.editing #panel h3{cursor:grab;touch-action:none}.editing #panel>.drag{opacity:.5}
 #editbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;display:flex;gap:10px;align-items:center;white-space:nowrap;background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:14px;padding:10px 14px;font:14px "Segoe UI",sans-serif}
+/* Guide : intro en keycaps et visite guidée */
+#guide .intro{text-align:center;color:#fff}#guide .intro>*{justify-content:center}
+.caps{display:flex;gap:10px}
+.caps span{width:64px;height:64px;display:grid;place-items:center;border-radius:12px;background:var(--t2);color:var(--fg);border:1px solid var(--ac);font-size:30px;font-weight:700;box-shadow:0 8px 0 #000a;animation:fall .5s var(--d) cubic-bezier(.3,1.5,.5,1) backwards,tap .35s calc(var(--d) + 2s)}
+@keyframes fall{from{transform:translateY(-60vh) rotate(-20deg);opacity:0}}
+@keyframes tap{50%{transform:translateY(8px);box-shadow:0 0 0 #000a;background:var(--ac);color:var(--on)}}
+#guide.tour{background:transparent;display:block}
+.spot{position:fixed;border:2px solid var(--ac);border-radius:14px;box-shadow:0 0 0 9999px #000b;pointer-events:none;box-sizing:border-box}
+#guide .bubble{position:fixed;width:300px;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:14px;padding:16px;text-align:left}
+#guide .bubble h2{margin:0;font-size:18px}
+/* En-tête : le nom est déjà dans la barre de fenêtre */
+header>img,header>b{display:none}
+#hb,#hm>button,#hk>button{width:40px;height:40px;min-height:0;padding:0;display:inline-grid;place-items:center;border-radius:50%;line-height:1;flex:none}
+/* Mon thème, rangé en lignes alignées */
+#set .crow{display:grid;grid-template-columns:100px 1fr 1fr;align-items:center;margin-bottom:8px}
+/* Onglets du thème Wraith */
+body[data-theme=wraith] #menu{display:flex;flex-direction:column}
+#tabs{align-self:stretch;display:flex;gap:4px;border-bottom:2px solid var(--t2)}
+#tabs button{border:0;border-radius:8px 8px 0 0;background:var(--t1);color:var(--fg);padding:10px 20px}#tabs button.on{background:var(--ac);color:var(--on)}
+html[data-ckbd=top] #tabs{order:1}html[data-ckbd=bottom] #tabs{order:0}

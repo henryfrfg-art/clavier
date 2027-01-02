@@ -7,6 +7,7 @@ const gear = el('button', {id: 'gear', textContent: '⚙', title: 'Réglages', a
 const veil = el('div', {id: 'set', hidden: true}), box = el('div', {role: 'dialog', ariaModal: 'true', ariaLabel: 'Réglages'});
 veil.append(box); root.append(gear, veil);
 const PRESET = {calme: 'Calme', relief: 'Relief', atelier: 'Atelier'};
+let view = '';
 let note = '', saves = [], armed = '';
 const load = async () => { try { saves = await call('backup_list'); } catch { saves = []; } draw(); };
 const label = p => { const m = p.match(/profil(\d)_(\d+)/); return m ? profileName(+m[1]) + ' · ' + new Date(m[2] * 1000).toLocaleString('fr-FR') : p; };
@@ -75,6 +76,7 @@ const search = el('input', {type: 'search', placeholder: 'Rechercher un réglage
 const results = el('div', {className: 'opts'});
 function jump(to) {
   search.value = ''; results.replaceChildren();
+  if (to === '#Signaler') { view = 'report'; return draw(); }
   if (to[0] === '#') return [...box.querySelectorAll('h3')].find(h => h.textContent.startsWith(to.slice(1)))?.scrollIntoView();
   veil.hidden = true;
   const home = document.querySelector('#home'), back = !home.classList.contains('gone');
@@ -98,6 +100,8 @@ function draw() {
     return b;
   }))];
   const top = box.scrollTop;
+  if (view === 'report') return box.replaceChildren(
+    el('header', {}, el('h2', {textContent: 'Signaler un problème'}), btn('← Retour', false, () => { view = ''; draw(); })), report);
   box.replaceChildren(
     el('header', {}, el('h2', {textContent: 'Réglages'}), btn('Fermer', false, () => veil.hidden = true)),
     search, results,
@@ -113,7 +117,7 @@ function draw() {
     ...group('Palette', Object.fromEntries(Object.keys(PAL).map(n => [n, n])), 'pal', 'Obsidian'),
     ...group('Animations', {'1': 'Activées', '0': 'Désactivées'}, 'anim', '1'),
     ...group('Au démarrage, ouvrir', {home: 'Accueil', kb: 'Clavier', mouse: 'Souris'}, 'start', 'home'),
-    el('h3', {textContent: 'Signaler un problème'}), report,
+    el('h3', {textContent: 'Signaler un problème'}), el('div', {className: 'opts'}, btn('Ouvrir le formulaire', false, () => { view = 'report'; draw(); })),
     el('h3', {textContent: 'Partager un profil (Wraith W60 uniquement)'}),
     el('p', {textContent: 'Fonctionne seulement entre deux claviers du même modèle. Seuls l’actionnement et le rapid trigger sont importés.'}),
     el('div', {className: 'opts'}, btn('Exporter le profil actif', false, () => share('profile_export')), btn('Choisir un fichier à importer', false, () => file.click()),
@@ -132,7 +136,7 @@ function draw() {
     el('p', {textContent: 'Restauration possible sur les profils 2 à 4 : choisis d’abord le profil de la sauvegarde.'}));
   box.scrollTop = top;
 }
-gear.onclick = () => { note = ''; armed = ''; copy.textContent = 'Copier le rapport'; draw(); veil.hidden = false; load(); detect(); };
+gear.onclick = () => { view = ''; note = ''; armed = ''; copy.textContent = 'Copier le rapport'; draw(); veil.hidden = false; load(); detect(); };
 veil.onclick = e => { if (e.target === veil) veil.hidden = true; };
 addEventListener('keydown', e => { if (e.key === 'Escape') veil.hidden = true; });
 const start = pref('start', 'home');

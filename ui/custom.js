@@ -63,7 +63,7 @@ function toolbar() {
 }
 // Section affichée dans la roue crantée.
 window.CUSTOM = (redraw, openEditor) => {
-  const row = (label, prop, values) => el('div', {className: 'opts'}, el('span', {textContent: label}),
+  const row = (label, prop, values) => el('div', {className: 'opts crow'}, el('span', {textContent: label}),
     ...values.map(([v, n]) => btn(n, c[prop] === v, () => { c[prop] = v; save(); nav(); panel(); redraw(); })));
   return [el('h3', {textContent: 'Mon thème'}), row('Personnalisation', 'on', [[false, 'Désactivée'], [true, 'Activée']]),
     ...(c.on ? [row('Menu', 'nav', [['left', 'À gauche'], ['top', 'En haut']]), row('Clavier', 'kbd', [['top', 'Au-dessus'], ['bottom', 'En dessous']]),

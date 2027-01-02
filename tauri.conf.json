@@ -1,6 +1,6 @@
 {
     "productName":  "Clavier",
-    "version":  "0.1.17",
+    "version":  "0.1.19",
     "identifier":  "fr.ninod.clavier",
     "build":  {
                   "frontendDist":  "ui"

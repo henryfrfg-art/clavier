@@ -9,7 +9,7 @@ const home = make('div', `<div id="hf"><div id="ht">CLAVIER</div>
 home.id = 'home'; document.documentElement.append(home);
 const splash = document.querySelector('#splash'); if (splash) { document.documentElement.append(splash); setTimeout(() => splash.remove(), 1100); }
 const $ = q => home.querySelector(q), frame = $('#hf'), sheet = $('#hm'), cards = home.querySelectorAll('.hc');
-const back = make('button', '←'); back.id = 'hb'; back.setAttribute('aria-label', 'Retour à l’accueil'); document.querySelector('header').prepend(back);
+const back = make('button', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>'); back.id = 'hb'; back.setAttribute('aria-label', 'Retour à l’accueil'); document.querySelector('header').prepend(back);
 function fit() { frame.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth/640, innerHeight/640)})`; }
 addEventListener('resize', fit); fit();
 const toHome = () => { sheet.classList.remove('on'); home.classList.remove('gone'); };
