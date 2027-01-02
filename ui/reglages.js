@@ -107,6 +107,7 @@ function draw() {
       i.onchange = () => { const n = names(); n[p-1] = i.value.trim(); localStorage.setItem('noms', JSON.stringify(n)); nav(); };
       return i;
     }), btn('Réinitialiser les noms', false, () => { localStorage.removeItem('noms'); nav(); draw(); })),
+    ...window.CUSTOM(draw, () => jump('Actuation')),
     ...group('Thème', THEMES, 'theme', 'wootility'),
     ...group('Disposition', {'0': 'QWERTY', '1': 'AZERTY'}, 'az', '0'),
     ...group('Palette', Object.fromEntries(Object.keys(PAL).map(n => [n, n])), 'pal', 'Obsidian'),

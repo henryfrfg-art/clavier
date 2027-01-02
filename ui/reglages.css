@@ -49,3 +49,15 @@ body[data-theme] #kbd .key.sel{background:var(--ac);color:var(--on);outline:2px 
 html:has(#home.gone) #help,html:has(#hm.on) #help{display:none}
 @media (min-width:1500px){body[data-theme] #kbd,body[data-theme] #panel{width:100%;max-width:1150px;margin-left:auto;margin-right:auto}}
 body{user-select:none}
+/* Mon thème */
+html[data-cnav=top] body[data-theme]{grid:"h" 56px "n" auto "m" minmax(0,1fr)/minmax(0,1fr)}
+html[data-cnav=top] body[data-theme] #menu{flex-direction:row;flex-wrap:wrap;justify-content:center}
+html[data-cnav=left] body[data-theme]{grid:"h h" 56px "n m" minmax(0,1fr)/190px minmax(0,1fr)}
+html[data-cnav=left] body[data-theme] #menu{flex-direction:column}
+html[data-ckbd] body[data-theme] main{display:flex;flex-direction:column}
+html[data-ckbd=top] body[data-theme] #kbd{order:1}html[data-ckbd=top] body[data-theme] #panel{order:2}
+html[data-ckbd=bottom] body[data-theme] #panel{order:1}html[data-ckbd=bottom] body[data-theme] #kbd{order:2}
+html[data-ckbd] body[data-theme] #kbd{zoom:var(--kz)}
+.editing #panel>*{outline:2px dashed var(--ac);outline-offset:-2px}.editing #panel>* *{pointer-events:none}
+.editing #panel>* h3,.editing #panel>* .wide{pointer-events:auto}.editing #panel h3{cursor:grab;touch-action:none}.editing #panel>.drag{opacity:.5}
+#editbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;display:flex;gap:10px;align-items:center;white-space:nowrap;background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:14px;padding:10px 14px;font:14px "Segoe UI",sans-serif}
