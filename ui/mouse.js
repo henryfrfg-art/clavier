@@ -34,6 +34,7 @@ async function connect(ask) {
   } catch (e) { lost('Erreur : ' + e.message); }
   finally { busy = false; }
 }
+const stagesRow = (...x) => { const d = row(...x); d.classList.add('stages'); return d; };
 let tab = 'DPI', picked = null;
 const FR = {Low: 'Basse', Medium: 'Moyenne', High: 'Haute'};
 const POS = [[262,45],[330,45],[296,82],[222,104],[222,144]];
@@ -70,10 +71,10 @@ function show(s, message) {
   head.append(el('h2', s.name), el('p', s.batteryPercent == null ? 'Connectée' : 'Batterie ' + s.batteryPercent + ' %'));
   const profiles = client.setProfile && s.profileCount ? row(...Array.from({length: s.profileCount}, (_, i) => button('Profil ' + (i+1), () => act(() => client.setProfile(i+1)), s.activeProfile === i+1))) : row();
   const art = el('div', '', {className: 'art'});
-  art.innerHTML = '<svg viewBox="0 0 592 220" width="100%" height="200">' + MOUSE + '</svg>';
+  art.innerHTML = '<svg viewBox="0 0 592 220" width="100%" height="260">' + MOUSE + '</svg>';
   names.slice(0, POS.length).forEach((n, i) => {
     const b = button(i+1, () => { picked = n; tab = 'Boutons'; again(); }, tab === 'Boutons' && picked === n);
-    b.className += ' dot'; b.title = n; b.style.left = (POS[i][0]/592*100) + '%'; b.style.top = (POS[i][1]/220*200) + 'px'; art.append(b);
+    b.className += ' dot'; b.title = n; b.style.left = (POS[i][0]/592*100) + '%'; b.style.top = (POS[i][1]/220*260) + 'px'; art.append(b);
   });
   const panel = el('div', '', {className: 'mp'});
   if (tab === 'DPI') {
@@ -81,7 +82,7 @@ function show(s, message) {
     const options = client.getDpiOptions?.() || [];
     const snap = v => options.length ? options.reduce((a, b) => Math.abs(b-v) < Math.abs(a-v) ? b : a) : v;
     const write = v => act(() => client.setDpiStageValue && stages.length ? client.setDpiStageValue(active, snap(v)) : client.setDpi(snap(v)));
-    if (client.setActiveDpiStage) panel.append(row(...stages.map((d, i) => button('Palier ' + (i+1) + ' · ' + d, () => act(() => client.setActiveDpiStage(i)), i === active))));
+    if (client.setActiveDpiStage) panel.append(stagesRow(...stages.map((d, i) => button(d + ' DPI · palier ' + (i+1), () => act(() => client.setActiveDpiStage(i)), i === active))));
     const big = el('div', s.dpi + ' DPI', {className: 'big'});
     const range = el('input', '', {type: 'range', min: ui.minDpi || 50, max: 6400, step: ui.stepDpi || 50, value: s.dpi, ariaLabel: 'DPI', oninput: () => big.textContent = range.value + ' DPI', onchange: () => write(+range.value)});
     const exact = el('input', '', {type: 'number', value: s.dpi, ariaLabel: 'DPI exact', onchange: () => write(+exact.value)});
@@ -97,7 +98,7 @@ function show(s, message) {
     if (client.setLiftOffDistance && s.supportedLiftOffDistances?.length) panel.append(row(el('span', 'Distance de décrochage', {className: 'grow'}), ...s.supportedLiftOffDistances.map(v => button(FR[v] || v, () => act(() => client.setLiftOffDistance(v)), v === s.liftOffDistance))));
     if (!panel.children.length) panel.append(el('p', 'Aucun réglage de capteur pour cette souris.'));
   }
-  box.replaceChildren(head, profiles, art, row(...tabs.map(t => button(t, () => { tab = t; again(); }, tab === t))), panel, el('p', message || '', {className: 'msg'}), row(button('Déconnecter la souris', disconnect)));
+  box.replaceChildren(head, profiles, row(...tabs.map(t => button(t, () => { tab = t; again(); }, tab === t))), art, panel, el('p', message || '', {className: 'msg'}), row(button('Déconnecter la souris', disconnect)));
 }
 async function disconnect() {
   if (busy) return;

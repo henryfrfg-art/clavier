@@ -1,4 +1,4 @@
-// Thème Wraith : Actuation regroupe Course, Dead band et Polling en onglets.
+// Actuation regroupe Course, Dead band et Polling en onglets, dans tous les thèmes.
 (() => {
 const TABS = [['Actuation', 'Course'], ['Dead band', 'Dead band'], ['Polling', 'Polling rate']];
 const ORDER = ['Keymap', 'Éclairage', 'Actuation', 'SOCD', 'Autre'];
@@ -7,12 +7,12 @@ function tidy() {
   const wraith = document.body.dataset.theme === 'wraith', inside = TABS.some(t => t[0] === page);
   for (const b of menu.querySelectorAll('button')) {
     const name = b.textContent.trim();
-    if (name === 'Dead band' || name === 'Polling') b.hidden = wraith;
+    if (name === 'Dead band' || name === 'Polling') b.hidden = true;
     b.style.order = wraith ? ORDER.indexOf(name) : '';
-    if (wraith && name === 'Actuation') b.classList.toggle('on', inside);
+    if (name === 'Actuation') b.classList.toggle('on', inside);
   }
   document.querySelector('#tabs')?.remove();
-  if (wraith && inside) panelEl.before(el('div', {id: 'tabs'}, ...TABS.map(([p, n]) => btn(n, p === page, () => { page = p; nav(); panel(); }))));
+  if (inside) panelEl.before(el('div', {id: 'tabs'}, ...TABS.map(([p, n]) => btn(n, p === page, () => { page = p; nav(); panel(); }))));
 }
 for (const n of [panelEl, menu]) new MutationObserver(tidy).observe(n, {childList: true});
 new MutationObserver(tidy).observe(document.body, {attributes: true, attributeFilter: ['data-theme']});
